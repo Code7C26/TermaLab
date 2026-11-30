@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TermaLab · Banner A · Frente de mesa 120 × 60 cm</title>
+<!--
+  Banner A: frente de mesa, 120 × 60 cm (proporción 2:1). Todo es vectorial:
+  se puede imprimir a 100 × 50, 150 × 75 o cualquier otro tamaño 2:1.
+  Para regenerar el PDF: abrir en Chrome > Imprimir > Guardar como PDF
+  (márgenes: ninguno, gráficos de fondo activados), o con Chrome sin ventana:
+    chrome --headless --no-pdf-header-footer --print-to-pdf=salida.pdf banner-a-frente-de-mesa.html
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  @page { size: 1200mm 600mm; margin: 0; }
+  :root {
+    --navy: #0A2A52;
+    --navy-deep: #022147;
+    --cyan: #03B7CB;
+    --orange: #FD7121;
+    --soft: #B9CADF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200mm; height: 600mm; }
+  body {
+    font-family: "DM Sans", sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .banner {
+    position: relative; width: 1200mm; height: 600mm; overflow: hidden;
+    background: var(--navy); color: #fff;
+  }
+  .banner > * { position: absolute; }
+
+  .logo { left: 60mm; top: 46mm; height: 100mm; }
+
+  h1 {
+    left: 56mm; top: 164mm;
+    font-size: 96mm; line-height: 0.97; font-weight: 700; letter-spacing: -0.022em;
+    white-space: nowrap;
+  }
+  h1 em { font-style: normal; color: var(--cyan); }
+
+  .sub {
+    left: 60mm; top: 372mm;
+    font-size: 25mm; line-height: 1.1; font-weight: 400; color: var(--soft);
+    white-space: nowrap;
+  }
+
+  .qr {
+    right: 50mm; top: 46mm; width: 238mm;
+    background: #fff; border-radius: 13mm; padding: 17mm 17mm 15mm;
+    color: var(--navy-deep); text-align: center;
+  }
+  .qr img { display: block; width: 204mm; height: 204mm; }
+  .qr strong { display: block; margin-top: 9mm; font-size: 22.5mm; line-height: 1; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .qr span { display: block; margin-top: 6mm; font-size: 10.4mm; line-height: 1; font-weight: 600; color: #00808F; white-space: nowrap; }
+
+  .thermo { left: 0; top: 0; width: 1200mm; height: 600mm; }
+  .thermo text { font-family: "DM Sans", sans-serif; }
+
+  .foot {
+    left: 60mm; right: 50mm; top: 534mm;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 17mm; line-height: 1.1; white-space: nowrap;
+  }
+  .foot .kit { font-weight: 600; color: var(--cyan); }
+  .foot .team { font-weight: 500; color: #fff; }
+  .foot .team i { font-style: normal; color: var(--soft); padding: 0 3mm; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <img class="logo" src="termalab-logo-claro.svg" alt="TermaLab">
+
+  <h1>Tu comida,<br>en el <em>punto justo</em></h1>
+  <p class="sub">La temperatura de tu cocina, en tu celular.</p>
+
+  <div class="qr">
+    <img src="qr-app.svg" alt="QR de la web de TermaLab">
+    <strong>Escaneá y probalo</strong>
+    <span>termalab.termalab-cocina.workers.dev</span>
+  </div>
+
+  <!-- Termómetro horizontal: el mismo tubo celeste y bulbo naranja del logo. 0 °C en x=170, 100 °C en x=1100. -->
+  <svg class="thermo" viewBox="0 -9 1200 600" aria-hidden="true">
+    <path d="M124.25 426H1134A16 16 0 0 1 1134 458H124.25A36 36 0 1 1 124.25 426Z" fill="none" stroke="#fff" stroke-width="5.5"/>
+    <path d="M92 436.5H755.9A5.5 5.5 0 0 1 755.9 447.5H92Z" fill="#03B7CB"/>
+    <circle cx="92" cy="442" r="21" fill="#FD7121"/>
+    <g stroke="#B9CADF" stroke-width="1.7" stroke-linecap="round" opacity=".75">
+      <path d="M170 468v7M263 468v7M356 468v7M449 468v7M542 468v7M635 468v7M728 468v7M821 468v7M914 468v7M1007 468v7M1100 468v7"/>
+    </g>
+    <g fill="#B9CADF" font-size="12.5" font-weight="500" text-anchor="middle">
+      <text x="170" y="492">0</text><text x="356" y="492">20</text><text x="542" y="492">40</text>
+      <text x="914" y="492">80</text><text x="1100" y="492">100 °C</text>
+    </g>
+    <!-- objetivo: 63 °C -->
+    <path d="M755.9 419.5l-7.5-10h15z" fill="#FD7121"/>
+    <text x="755.9" y="402" fill="#FD7121" font-size="24" font-weight="700" text-anchor="middle">63 °C</text>
+    <path d="M755.9 468v9" stroke="#FD7121" stroke-width="2.6" stroke-linecap="round"/>
+    <text x="755.9" y="492" fill="#FD7121" font-size="12.5" font-weight="700" text-anchor="middle">tu objetivo</text>
+  </svg>
+
+  <div class="foot">
+    <span class="kit">Sonda + módulo Wi-Fi + web instalable</span>
+    <span class="team">Oreste Berta<i>·</i>Julián Ledesma</span>
+  </div>
+</div>
+</body>
+</html>

@@ -37,7 +37,7 @@ function d1(db) {
 
 async function setup(extraEnv = {}) {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_inicial.sql", "0002_idioma_avisos.sql"]) {
+  for (const file of ["0001_inicial.sql", "0002_idioma_avisos.sql", "0003_aviso_anticipado.sql"]) {
     db.exec(readFileSync(new URL(`../../migrations/${file}`, import.meta.url), "utf8"));
   }
   db.prepare(
@@ -190,6 +190,102 @@ test("suscripción push y aviso al llegar al objetivo", async () => {
   await call(env, "/devices/abc234/session", { method: "POST", ...app, body: { action: "start", target: 52 } });
   await call(env, "/devices/abc234/readings", { method: "POST", device: "CLAVE-ESP32", body: { temperature: 53 } });
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM push_subscriptions").get().n, 0);
+});
+
+async function setupWithPush() {
+  const vapid = await generateVapidKeys();
+  const sent = [];
+  const context = await setup({
+    VAPID_PUBLIC_KEY: vapid.publicKey,
+    VAPID_PRIVATE_JWK: vapid.privateJwk,
+    fetch: async (url, init) => {
+      sent.push({ url, init });
+      return new Response(null, { status: 201 });
+    },
+  });
+  const ua = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const p256dh = b64urlEncode(new Uint8Array(await crypto.subtle.exportKey("raw", ua.publicKey)));
+  const auth = b64urlEncode(crypto.getRandomValues(new Uint8Array(16)));
+  const body = { endpoint: "https://web.push.apple.com/QWERTY", keys: { p256dh, auth } };
+  await call(context.env, "/devices/abc234/push", { method: "POST", app: "K7Q29XMA", body });
+  return { ...context, sent };
+}
+
+test("aviso anticipado: un push cuando faltan 5 °C y otro al llegar", async () => {
+  const { env, db, sent } = await setupWithPush();
+  const dev = { method: "POST", device: "CLAVE-ESP32" };
+  const app = { method: "POST", app: "K7Q29XMA" };
+  const reading = (temperature, now) => call(env, "/devices/abc234/readings", { ...dev, body: { temperature } }, now);
+  const nearAt = () => db.prepare("SELECT near_at FROM devices").get().near_at;
+
+  await reading(20, 1_000_000);
+  await call(env, "/devices/abc234/session", { ...app, body: { action: "start", target: 80 } }, 1_001_000);
+  await reading(60, 1_030_000);
+  await reading(74.9, 1_060_000);
+  assert.equal(sent.length, 0, "todavía faltan más de 5 °C");
+  assert.equal(nearAt(), null);
+
+  await reading(75.2, 1_090_000);
+  assert.equal(sent.length, 1, "aviso anticipado");
+  assert.equal(nearAt(), 1_090_000);
+  await reading(77, 1_120_000);
+  assert.equal(sent.length, 1, "el aviso anticipado sale una sola vez");
+
+  await reading(79.6, 1_150_000);
+  assert.equal(sent.length, 2, "aviso final al llegar");
+
+  // subir el objetivo rearma los dos avisos
+  await call(env, "/devices/abc234/session", { ...app, body: { action: "target", target: 95 } }, 1_160_000);
+  assert.equal(nearAt(), null);
+  await reading(90.5, 1_200_000);
+  assert.equal(sent.length, 3);
+
+  // una cocción que empieza a menos de 5 °C del objetivo no manda aviso anticipado
+  await call(env, "/devices/abc234/session", { ...app, body: { action: "start", target: 93 } }, 1_210_000);
+  await reading(91, 1_220_000);
+  assert.equal(sent.length, 3);
+  await reading(92.8, 1_230_000);
+  assert.equal(sent.length, 4, "solo el aviso final");
+});
+
+test("microcorte: las lecturas guardadas por el módulo entran al historial", async () => {
+  const { env, db } = await setup();
+  const dev = { method: "POST", device: "CLAVE-ESP32" };
+  await call(env, "/devices/abc234/readings", { ...dev, body: { temperature: 30 } }, 1_000_000);
+
+  // 60 s sin conexión: el módulo guardó una lectura cada 5 s y las manda juntas al volver
+  const backlog = [];
+  for (let age = 55; age >= 5; age -= 5) backlog.push([age, 30 + (60 - age) / 10]);
+  backlog.push([20, null]); // sonda desconectada un momento
+  backlog.push([9999, 50], ["x", 50], [10, 5000], "basura"); // entradas inválidas: se ignoran
+  const r = await call(env, "/devices/abc234/readings", { ...dev, body: { temperature: 36, backlog } }, 1_060_000);
+  assert.equal(r.status, 200);
+
+  const rows = db.prepare("SELECT measured_at, temperature FROM readings ORDER BY measured_at").all();
+  assert.deepEqual(
+    rows.map((row) => row.measured_at),
+    [1_000_000, 1_015_000, 1_030_000, 1_045_000, 1_060_000],
+    "una muestra cada 15 s, sin huecos",
+  );
+  assert.equal(rows[1].temperature, 31.5);
+  assert.equal(rows.at(-1).temperature, 36);
+  const status = await (await call(env, "/devices/abc234", { app: "K7Q29XMA" }, 1_061_000)).json();
+  assert.equal(status.temperature, 36);
+});
+
+test("microcorte: si llegó al objetivo durante el corte, queda registrado y avisa al volver", async () => {
+  const { env, db, sent } = await setupWithPush();
+  const dev = { method: "POST", device: "CLAVE-ESP32" };
+  await call(env, "/devices/abc234/readings", { ...dev, body: { temperature: 20 } }, 1_000_000);
+  await call(env, "/devices/abc234/session", { method: "POST", app: "K7Q29XMA", body: { action: "start", target: 60 } }, 1_001_000);
+  await call(env, "/devices/abc234/readings", { ...dev, body: { temperature: 50 } }, 1_010_000);
+
+  const backlog = [[30, 58], [20, 59.8], [10, 60.4]];
+  const r = await call(env, "/devices/abc234/readings", { ...dev, body: { temperature: 59, backlog } }, 1_050_000);
+  const reply = await r.json();
+  assert.equal(reply.alarm, true);
+  assert.equal(db.prepare("SELECT reached_at FROM devices").get().reached_at, 1_030_000);
+  assert.equal(sent.length, 1, "un solo aviso: el final");
 });
 
 // ---------------------------------------------------------------- web push

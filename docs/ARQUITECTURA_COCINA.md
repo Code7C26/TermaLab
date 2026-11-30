@@ -59,6 +59,8 @@ La aplicación leerá esas mediciones desde el servidor. No pedirá una direcci�
 - **Servidor:** Cloudflare Worker (`app/src/worker/index.ts`) que atiende `/api/v1` con la lógica de `app/src/lib/server/api.js` y una base D1 (`app/migrations/`).
 - **Identidad del módulo:** cada ESP32 tiene un ID y una clave propia (encabezado `X-Device-Key`). Las apps usan un código de vinculación distinto (`X-App-Key`). En la base solo se guardan los hashes SHA-256.
 - **Cocción:** la app inicia la sesión con un objetivo; el servidor marca cuándo se alcanza (tolerancia 0,5 °C) y se lo responde al módulo en cada envío para que suene el buzzer. El módulo también compara localmente por si se corta el Wi‑Fi.
+- **Aviso anticipado:** cuando faltan 5 °C el servidor manda un primer aviso push, una sola vez por cocción, con los minutos estimados a partir del historial reciente.
+- **Cortes de conexión:** el módulo guarda una lectura cada 5 s (hasta 10 minutos) y las envía juntas al reconectarse; el servidor las suma al historial con su hora real.
 - **Frecuencia:** el módulo envía cada 2 s durante una cocción y cada 3 s en reposo; el historial guarda una muestra cada 15 s durante 3 días. Así un módulo encendido todo el día queda dentro del plan gratuito de D1.
 - **Avisos:** push web cifrado (RFC 8291 + VAPID) a la web instalada, también con la aplicación cerrada.
 - **App:** web instalable (Next.js) para iPhone, Android y computadora. En `ios/` hay un prototipo experimental de app nativa en SwiftUI contra la misma API, que no forma parte del producto.

@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   classifyTemperature,
+  etaMinutes,
   formatElapsedTime,
   markerAngleForTemperature,
   progressForTemperature,
+  secondsToTarget,
   simulatedTemperature,
 } from "../lib/temperature.js";
 
@@ -41,4 +43,17 @@ test("la simulación avanza sin superar el objetivo", () => {
   assert.ok(later > first);
   assert.ok(later < 63);
   assert.equal(finished, 63);
+});
+
+test("estima cuánto falta según el ritmo de subida", () => {
+  // subió 6 °C en 2 minutos y faltan 12 °C: unos 4 minutos
+  const estimate = secondsToTarget({ at: 0, temperature: 62 }, { at: 120_000, temperature: 68 }, 80);
+  assert.equal(Math.round(estimate), 240);
+  assert.equal(etaMinutes(estimate), 4);
+  assert.equal(etaMinutes(20), 1);
+
+  assert.equal(secondsToTarget({ at: 0, temperature: 62 }, { at: 10_000, temperature: 68 }, 80), null, "lecturas muy juntas");
+  assert.equal(secondsToTarget({ at: 0, temperature: 68 }, { at: 120_000, temperature: 68 }, 80), null, "no sube");
+  assert.equal(secondsToTarget({ at: 0, temperature: 70 }, { at: 120_000, temperature: 68 }, 80), null, "baja");
+  assert.equal(secondsToTarget({ at: 0, temperature: 70 }, { at: 120_000, temperature: 81 }, 80), 0, "ya llegó");
 });

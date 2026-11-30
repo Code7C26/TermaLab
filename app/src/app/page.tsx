@@ -9,17 +9,21 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  NEAR_MARGIN_C,
   PRESETS,
   classifyTemperature,
   clamp,
+  etaMinutes,
   formatElapsedTime,
   markerAngleForTemperature,
   progressForTemperature,
+  secondsToTarget,
 } from "@/lib/temperature.js";
 import {
   type DeviceStatus,
   type Pairing,
   enablePush,
+  fetchHistory,
   fetchStatus,
   isIos,
   isStandalone,
@@ -49,6 +53,10 @@ const DEFAULT_PRESET = PRESETS[0];
 const DEMO_INTERVAL_MS = 1_200;
 const DEVICE_INTERVAL_MS = 2_000;
 const READY_TOLERANCE_C = 0.5;
+// Lecturas recientes que se guardan para estimar cuántos minutos faltan.
+const RATE_WINDOW_MS = 3 * 60_000;
+
+type Sample = { at: number; temperature: number };
 const PAIRING_EVENT = "termalab:pairing";
 
 // La vinculación vive en localStorage; useSyncExternalStore evita desajustes con el render del servidor.
@@ -172,12 +180,15 @@ type GaugeProps = {
   target: number;
   start: number;
   probeMissing?: boolean;
+  /** La lectura no es actual: se perdió la conexión con el módulo. */
+  stale?: boolean;
 };
 
-function Gauge({ temperature, target, start, probeMissing }: GaugeProps) {
+function Gauge({ temperature, target, start, probeMissing, stale }: GaugeProps) {
   const { t } = useT();
   const value = temperature ?? start;
   const classification = classifyTemperature(value, target);
+  const near = classification.key === "heating" && classification.remaining <= NEAR_MARGIN_C;
   return (
     <div
       className="temperature-gauge"
@@ -198,6 +209,10 @@ function Gauge({ temperature, target, start, probeMissing }: GaugeProps) {
         </div>
         {probeMissing ? (
           <p className="high">{t.probeMissing}</p>
+        ) : stale ? (
+          <p className="high">{t.lastReadingLabel}</p>
+        ) : near ? (
+          <p className="ready">{t.almostThere}</p>
         ) : (
           <p className={classification.key}>{t.classification[classification.key]}</p>
         )}
@@ -374,6 +389,7 @@ function DeviceApp({
   const [busy, setBusy] = useState(false);
   const [pushState, setPushState] = useState<"off" | "on" | "denied" | "unavailable">("off");
   const announced = useRef<string | null>(null);
+  const [samples, setSamples] = useState<Sample[]>([]);
   // El aviso local se arma dentro del sondeo; leemos el idioma de una ref para no reiniciarlo.
   const messages = useRef(t);
   useEffect(() => {
@@ -385,6 +401,14 @@ function DeviceApp({
       const next = await fetchStatus(pairing);
       setStatus(next);
       setReachable(true);
+      if (next.connected && next.temperature != null && next.measuredAt) {
+        const sample = { at: Date.parse(next.measuredAt), temperature: next.temperature };
+        setSamples((previous) =>
+          previous.at(-1)?.at === sample.at
+            ? previous
+            : [...previous.filter((s) => s.at >= sample.at - RATE_WINDOW_MS && s.at < sample.at), sample],
+        );
+      }
       if (next.active && next.reached && next.reachedAt && announced.current !== next.reachedAt) {
         announced.current = next.reachedAt;
         alertLocally("TermaLab Cocina", messages.current.goalNotification(next.target));
@@ -407,13 +431,25 @@ function DeviceApp({
     const onVisible = () => document.visibilityState === "visible" && void refresh();
     document.addEventListener("visibilitychange", onVisible);
     void pushEnabled().then((on) => on && setPushState("on"));
+    // Al abrir la app ya hay historial en el servidor: sirve para estimar sin esperar tres minutos.
+    void fetchHistory(pairing, RATE_WINDOW_MS / 60_000)
+      .then(({ points }) => {
+        const earlier = points
+          .filter((point): point is { t: string; temperature: number } => point.temperature != null)
+          .map((point) => ({ at: Date.parse(point.t), temperature: point.temperature }));
+        setSamples((previous) => {
+          const oldest = previous[0]?.at ?? Infinity;
+          return [...earlier.filter((s) => s.at < oldest), ...previous];
+        });
+      })
+      .catch(() => {});
     return () => {
       window.clearTimeout(first);
       window.clearInterval(poll);
       window.clearInterval(tick);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [refresh]);
+  }, [pairing, refresh]);
 
   // Los avisos push los arma el servidor: le contamos en qué idioma mandarlos.
   useEffect(() => {
@@ -429,6 +465,20 @@ function DeviceApp({
   const elapsed = active && status?.startedAt ? now - Date.parse(status.startedAt) : 0;
   const classification = classifyTemperature(status?.temperature ?? startTemp, target);
   const moduleName = status?.deviceName || pairing.name || t.defaultModuleName;
+
+  // Sin conexión seguimos mostrando la última temperatura, aclarando de cuándo es.
+  const lastSeenMs = status?.measuredAt ? Date.parse(status.measuredAt) : null;
+  const stale = !online && lastSeenMs != null;
+  const secondsSince = lastSeenMs == null ? 0 : Math.max(0, Math.round((now - lastSeenMs) / 1000));
+  const ago = secondsSince < 90 ? t.secondsAgo(secondsSince) : t.minutesAgo(Math.round(secondsSince / 60));
+
+  // Minutos estimados según cuánto subió en los últimos minutos de esta cocción.
+  const cookingSince = status?.startedAt ? Date.parse(status.startedAt) : 0;
+  const recent = samples.filter((s) => s.at >= cookingSince);
+  const etaSeconds =
+    active && !reached && online && recent.length >= 2
+      ? secondsToTarget(recent[0], recent[recent.length - 1], target)
+      : null;
 
   const badge = !reachable
     ? [t.badgeNoInternet, "offline"]
@@ -499,6 +549,7 @@ function DeviceApp({
               target={target}
               start={startTemp}
               probeMissing={probeMissing}
+              stale={stale}
             />
             <div className="temperature-message" aria-live="polite">
               {reached ? (
@@ -506,7 +557,12 @@ function DeviceApp({
                   <strong>{t.goalReached}</strong>
                   <span>{t.takeItOut}</span>
                 </>
-              ) : !status?.connected ? (
+              ) : stale ? (
+                <>
+                  <strong>{reachable ? t.moduleOffline : t.phoneOffline}</strong>
+                  <span>{t.showingLast(ago)}</span>
+                </>
+              ) : !online ? (
                 <>
                   <strong>{t.waitingModule}</strong>
                   <span>{t.checkModule}</span>
@@ -518,7 +574,9 @@ function DeviceApp({
                       ? t.remaining(classification.remaining.toFixed(1))
                       : t.targetReached}
                   </strong>
-                  <span>{active ? t.weWillNotify : t.chooseTarget}</span>
+                  <span>
+                    {!active ? t.chooseTarget : etaSeconds ? t.eta(etaMinutes(etaSeconds)) : t.weWillNotify}
+                  </span>
                 </>
               )}
               {active && (
@@ -618,6 +676,7 @@ function DemoApp({ screen, setScreen }: { screen: Screen; setScreen: (s: Screen)
   const [elapsedMilliseconds, setElapsedMilliseconds] = useState(0);
   const startedAt = useRef<number | null>(null);
   const goalAnnounced = useRef(false);
+  const nearAnnounced = useRef(false);
   const messages = useRef(t);
   useEffect(() => {
     messages.current = t;
@@ -631,6 +690,7 @@ function DemoApp({ screen, setScreen }: { screen: Screen; setScreen: (s: Screen)
     setTemperature(initialTemperature);
     setElapsedMilliseconds(0);
     goalAnnounced.current = false;
+    nearAnnounced.current = false;
     startedAt.current = null;
   }, []);
 
@@ -660,7 +720,15 @@ function DemoApp({ screen, setScreen }: { screen: Screen; setScreen: (s: Screen)
         const reading = (await response.json()) as DemoReading;
         setConnected(reading.connected);
         setTemperature(reading.temperature);
-        if (reading.temperature >= target - READY_TOLERANCE_C) announceGoal();
+        if (reading.temperature >= target - READY_TOLERANCE_C) {
+          announceGoal();
+        } else if (reading.temperature >= target - NEAR_MARGIN_C && !nearAnnounced.current) {
+          nearAnnounced.current = true;
+          alertLocally(
+            "TermaLab Cocina",
+            messages.current.nearNotification((target - reading.temperature).toFixed(1), target),
+          );
+        }
       } catch {
         setConnected(false);
       }
@@ -692,6 +760,7 @@ function DemoApp({ screen, setScreen }: { screen: Screen; setScreen: (s: Screen)
     }
     startedAt.current = Date.now();
     goalAnnounced.current = false;
+    nearAnnounced.current = false;
     setGoalReached(false);
     setElapsedMilliseconds(0);
     setTemperature(start);
