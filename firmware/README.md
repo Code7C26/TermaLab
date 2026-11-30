@@ -6,6 +6,12 @@ El módulo lee la sonda una vez por segundo y manda la temperatura al servidor
 de TermaLab por HTTPS: cada 2 s durante una cocción y cada 3 s el resto del
 tiempo. Cuando la comida llega al objetivo suenan el buzzer y el LED, aunque
 en ese momento se haya cortado el Wi-Fi (usa el último objetivo que recibió).
+Cuando faltan 5 °C hace dos pitidos cortos de aviso anticipado.
+
+Si se corta la conexión (Wi-Fi o servidor), el módulo guarda una lectura cada
+5 s, hasta 120 lecturas (10 minutos), y las manda todas juntas con el primer
+envío que funcione. Si el corte dura más, se pisan las más viejas. Mientras
+tanto reintenta cada 5 s.
 
 ## Conexiones
 
@@ -45,6 +51,27 @@ Con **Arduino IDE**:
 4. Placa: *ESP32 Dev Module*. Esquema de particiones: *Huge APP*.
 5. Subir.
 
+## Pantalla opcional
+
+El programa puede mostrar la temperatura en una pantalla OLED SSD1306 de 0,96"
+(128 × 64, I2C), aunque no haya Wi-Fi. No viene activada: hay que comprar la
+pantalla, conectarla y cargar el entorno `esp32dev-oled`.
+
+| Pantalla | ESP32 |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO 21 |
+| SCL | GPIO 22 |
+
+```bash
+pio run -e esp32dev-oled -t upload
+```
+
+En VS Code: PlatformIO → *Project Tasks* → `esp32dev-oled` → **Upload**. El
+botón Upload de la barra de abajo carga siempre el programa estándar, sin
+pantalla. La carcasa v0.5 todavía no tiene ventana para la pantalla.
+
 ## Primera configuración
 
 1. Creá el módulo en el servidor: `node scripts/crear-dispositivo.mjs` (en la
@@ -71,14 +98,22 @@ enchufá el módulo con el pulsador apretado) y se vuelve a abrir el portal.
 | Parpadeo rápido | Sin Wi-Fi |
 | Doble parpadeo | Hay Wi-Fi pero el servidor no responde o la clave es incorrecta |
 | Parpadeo lento | Sonda desconectada |
+| Dos pitidos cortos | Faltan 5 °C para el objetivo (una vez por cocción) |
 | Tres pitidos repetidos | ¡Llegó al objetivo! Un toque al pulsador lo silencia |
 | Un pitido corto | Encendido / se abre el portal |
 
 ## Notas
 
-- El firmware está cargado y probado en el módulo real (ESP32 WROOM-32 de
-  38 pines con MAX6675). Si aparece un error al compilar, revisá que estén
-  instaladas las librerías WiFiManager y ArduinoJson v7.
+- La versión anterior del firmware está cargada y probada en el módulo real
+  (ESP32 WROOM-32 de 38 pines con MAX6675). Las novedades del 30/11/2026
+  (lecturas guardadas ante cortes, aviso anticipado y pantalla opcional)
+  compilan, pero todavía no se probaron en el módulo: cargarlo y hacer una
+  cocción completa antes de usarlo en una demostración. Para probar los
+  cortes, apagar el hotspot un minuto con el monitor serie abierto: tiene que
+  subir el contador «guardadas» y, al volver, aparecer «se enviaron N
+  lecturas guardadas».
+- Si aparece un error al compilar, revisá que estén instaladas las librerías
+  WiFiManager y ArduinoJson v7 (y U8g2 para la pantalla).
 - Prototipo: la conexión HTTPS no valida el certificado del servidor
   (`setInsecure`). Para un producto hay que cargar el certificado raíz.
 - El MAX6675 mide de 0 a 1024 °C con resolución de 0,25 °C y un error típico

@@ -169,9 +169,12 @@ button:focus-visible {
 }
 
 .temperature-gauge {
+  /* diámetro y grosor del aro: los usa también el indicador */
+  --gauge-size: min(286px, 75vw);
+  --gauge-ring: 3px;
   position: relative;
   display: grid;
-  width: min(286px, 75vw);
+  width: var(--gauge-size);
   aspect-ratio: 1;
   margin: 26px auto 12px;
   place-items: center;
@@ -186,7 +189,7 @@ button:focus-visible {
 
 .temperature-gauge::before {
   position: absolute;
-  width: calc(100% - 6px);
+  width: calc(100% - 2 * var(--gauge-ring));
   aspect-ratio: 1;
   content: "";
   background: var(--surface);
@@ -212,7 +215,7 @@ button:focus-visible {
   transform:
     translate(-50%, -50%)
     rotate(var(--marker-angle))
-    translateY(calc(min(286px, 75vw) / -2 + 3px));
+    translateY(calc(var(--gauge-size) / -2 + var(--gauge-ring)));
   transition: transform 700ms ease;
 }
 
@@ -569,15 +572,8 @@ button:focus-visible {
   }
 
   .temperature-gauge {
-    width: 230px;
+    --gauge-size: 230px;
     margin-top: 16px;
-  }
-
-  .gauge-marker {
-    transform:
-      translate(-50%, -50%)
-      rotate(var(--marker-angle))
-      translateY(-112px);
   }
 }
 
@@ -673,5 +669,298 @@ button:focus-visible {
 @media (display-mode: standalone) {
   .app-header {
     padding-top: max(16px, env(safe-area-inset-top));
+  }
+}
+
+/* ---- pantalla grande (notebook, proyector, tablet apaisada) ----
+   La vista de celular quedaba muy chica al proyectarla. Acá la app ocupa toda la
+   pantalla en dos columnas y todas las medidas crecen con el tamaño de la ventana:
+   1rem equivale a 1/40 de la altura (o 1/66 del ancho, lo que sea menor). */
+@media (min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 5/4) {
+  html {
+    font-size: clamp(14px, min(2.5vh, 1.5vw), 44px);
+  }
+
+  .site-shell {
+    padding: 1rem;
+  }
+
+  .phone-shell {
+    display: flex;
+    width: min(100%, 80rem);
+    min-height: calc(100vh - 2rem);
+    flex-direction: column;
+    border-radius: 1.75rem;
+  }
+
+  .app-header {
+    min-height: 5rem;
+    padding: 1rem 2.5rem 0.5rem;
+  }
+
+  .brand-crop {
+    width: 11rem;
+    height: 3.2rem;
+  }
+
+  .brand-crop img {
+    width: 10.5rem;
+  }
+
+  .cloud-badge {
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .cloud-badge i {
+    width: 0.6rem;
+    height: 0.6rem;
+  }
+
+  /* las pestañas pasan al encabezado para dejarle toda la altura a la medición */
+  .bottom-nav {
+    top: 0.9rem;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: 22rem;
+    min-height: 3.2rem;
+    padding: 0.3rem;
+    border-radius: 1rem;
+    transform: translateX(-50%);
+  }
+
+  .bottom-nav button {
+    border-radius: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .screen-area {
+    display: grid;
+    flex: 1;
+    padding: 0.5rem 3.5rem 2rem;
+  }
+
+  .measurement-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
+    column-gap: 3.5rem;
+    row-gap: 1.1rem;
+    align-items: center;
+  }
+
+  .measurement-screen > * {
+    grid-column: 2;
+  }
+
+  .measurement-screen > .screen-intro {
+    grid-row: 2;
+  }
+
+  .measurement-screen > .preset-row {
+    grid-row: 3;
+  }
+
+  .measurement-screen > .temperature-message {
+    grid-row: 4;
+  }
+
+  .measurement-screen > .target-control {
+    grid-row: 5;
+  }
+
+  .measurement-screen > .primary-button {
+    grid-row: 6;
+  }
+
+  .measurement-screen > .temperature-gauge {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .screen-intro p {
+    font-size: 0.9rem;
+  }
+
+  .screen-intro h1 {
+    max-width: none;
+    font-size: 2.5rem;
+  }
+
+  .preset-row {
+    gap: 0.7rem;
+    margin-top: 0;
+  }
+
+  .preset-row button {
+    min-height: 3.5rem;
+    border-radius: 0.9rem;
+    font-size: 1.1rem;
+  }
+
+  .temperature-gauge {
+    --gauge-size: 27rem;
+    --gauge-ring: 0.3rem;
+    margin: 0 auto;
+  }
+
+  .gauge-marker {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-width: 0.25rem;
+  }
+
+  .probe-label {
+    font-size: 0.95rem;
+  }
+
+  .gauge-center > div {
+    margin: 0.6rem 0 0.4rem;
+  }
+
+  .gauge-center strong {
+    font-size: 9rem;
+  }
+
+  .gauge-center > div span {
+    margin: 0.6rem 0 0 0.5rem;
+    font-size: 2.2rem;
+  }
+
+  .gauge-center p {
+    margin-top: 0.5rem;
+    font-size: 1.4rem;
+  }
+
+  .temperature-message {
+    gap: 0.3rem;
+    min-height: 5.5rem;
+    margin-bottom: 0;
+    align-content: center;
+  }
+
+  .temperature-message strong {
+    font-size: 1.7rem;
+  }
+
+  .temperature-message span {
+    font-size: 1.1rem;
+  }
+
+  .target-control {
+    min-height: 4.6rem;
+    padding: 0.7rem 0.9rem 0.7rem 1.3rem;
+    border-radius: 1rem;
+  }
+
+  .target-control > span {
+    font-size: 1.1rem;
+  }
+
+  .target-control > div {
+    gap: 0.9rem;
+  }
+
+  .target-control button {
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 0.75rem;
+    font-size: 1.6rem;
+  }
+
+  .target-control strong {
+    min-width: 5.5rem;
+    font-size: 1.5rem;
+  }
+
+  .primary-button {
+    min-height: 4.4rem;
+    margin-top: 0;
+    border-radius: 1rem;
+    font-size: 1.3rem;
+  }
+
+  .account-screen {
+    width: min(100%, 40rem);
+    margin: 0 auto;
+  }
+
+  .account-summary {
+    gap: 1rem;
+    padding: 1.2rem;
+    border-radius: 1.1rem;
+  }
+
+  .account-avatar {
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 1rem;
+  }
+
+  .account-summary strong {
+    font-size: 1.15rem;
+  }
+
+  .account-summary small {
+    font-size: 0.9rem;
+  }
+
+  .settings-card {
+    border-radius: 1.1rem;
+  }
+
+  .setting-row {
+    grid-template-columns: 2.8rem minmax(0, 1fr) auto;
+    gap: 0.8rem;
+    min-height: 5rem;
+    padding: 0.8rem 1rem;
+  }
+
+  .setting-icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1rem;
+  }
+
+  .setting-row strong {
+    font-size: 1rem;
+  }
+
+  .setting-row small {
+    font-size: 0.85rem;
+  }
+
+  .status-label,
+  .small-button {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.85rem;
+  }
+
+  .lang-switch button {
+    min-width: 2.8rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .pair-row {
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+  }
+
+  .pair-form label {
+    font-size: 1rem;
+  }
+
+  .pair-form input {
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.8rem;
+    font-size: 1rem;
+  }
+
+  .form-message,
+  .install-hint,
+  .account-note,
+  .link-button {
+    font-size: 0.9rem;
   }
 }

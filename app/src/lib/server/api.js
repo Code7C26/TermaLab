@@ -2,6 +2,7 @@
 // Se ejecuta en el Worker de Cloudflare (ver src/worker/index.ts) con una base D1.
 //
 //   POST   /api/v1/devices/:id/readings   (módulo, X-Device-Key)
+//          {probe, temperature, backlog?: [[segundosAtrás, temperatura|null], ...]}
 //   GET    /api/v1/devices/:id            (app, X-App-Key)  estado actual
 //   GET    /api/v1/devices/:id/history    (app)             ?minutes=60
 //   POST   /api/v1/devices/:id/session    (app)             {action, target}
@@ -10,6 +11,7 @@
 //   GET    /api/v1/push/key                                 clave pública VAPID
 //   GET    /api/v1/health
 
+import { NEAR_MARGIN_C, etaMinutes, secondsToTarget } from "../temperature.js";
 import { sendPush } from "./webpush.js";
 
 export const READY_TOLERANCE_C = 0.5;
@@ -20,6 +22,11 @@ export const INTERVAL_ACTIVE_S = 2;
 export const INTERVAL_IDLE_S = 3;
 const MIN_TARGET = 30;
 const MAX_TARGET = 300;
+// Lecturas que el módulo guardó durante un corte y manda al reconectarse.
+const BACKLOG_MAX_ITEMS = 240;
+const BACKLOG_MAX_AGE_S = 3600;
+// Ventana para estimar a qué ritmo sube la temperatura.
+const RATE_WINDOW_MS = 3 * 60_000;
 
 const enc = new TextEncoder();
 
@@ -99,7 +106,8 @@ export function deviceStatus(device, now = Date.now()) {
   };
 }
 
-async function notifyGoal(env, device, temperature) {
+/** Manda un aviso push a todos los celulares suscriptos al módulo, cada uno en su idioma. */
+async function notify(env, device, messages, tag) {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) return;
   const vapid = {
     publicKey: env.VAPID_PUBLIC_KEY,
@@ -111,19 +119,9 @@ async function notifyGoal(env, device, temperature) {
   )
     .bind(device.id)
     .all();
-  const messages = {
-    es: {
-      title: "¡Está listo! 🍽️",
-      body: `La sonda marca ${temperature.toFixed(1)} °C (objetivo ${device.target} °C).`,
-    },
-    en: {
-      title: "It's ready! 🍽️",
-      body: `The probe reads ${temperature.toFixed(1)} °C (target ${device.target} °C).`,
-    },
-  };
   for (const row of results ?? []) {
     const subscription = { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } };
-    const message = { ...(messages[row.lang] ?? messages.es), tag: `termalab-${device.id}`, url: "/" };
+    const message = { ...(messages[row.lang] ?? messages.es), tag, url: "/" };
     try {
       const status = await sendPush(subscription, message, vapid, env.fetch ?? fetch);
       if (status === 404 || status === 410) {
@@ -135,6 +133,78 @@ async function notifyGoal(env, device, temperature) {
       console.warn("push falló", e);
     }
   }
+}
+
+function notifyGoal(env, device, temperature) {
+  return notify(
+    env,
+    device,
+    {
+      es: {
+        title: "¡Está listo! 🍽️",
+        body: `La sonda marca ${temperature.toFixed(1)} °C (objetivo ${device.target} °C).`,
+      },
+      en: {
+        title: "It's ready! 🍽️",
+        body: `The probe reads ${temperature.toFixed(1)} °C (target ${device.target} °C).`,
+      },
+    },
+    `termalab-${device.id}`,
+  );
+}
+
+/** Aviso anticipado: faltan NEAR_MARGIN_C grados o menos. Suma los minutos estimados si se pueden calcular. */
+async function notifyNear(env, device, temperature, now) {
+  // La lectura más vieja de los últimos minutos de esta cocción marca el ritmo.
+  const older = await env.DB.prepare(
+    `SELECT measured_at AS at, temperature FROM readings
+     WHERE device_id = ? AND measured_at >= ? AND temperature IS NOT NULL
+     ORDER BY measured_at LIMIT 1`,
+  )
+    .bind(device.id, Math.max(now - RATE_WINDOW_MS, device.started_at ?? 0))
+    .first();
+  const seconds = older ? secondsToTarget(older, { at: now, temperature }, device.target) : null;
+  const minutes = seconds ? etaMinutes(seconds) : null;
+  const remaining = (device.target - temperature).toFixed(1);
+  // La etiqueta es distinta a la del aviso final: así el "¡Está listo!" vuelve a sonar.
+  return notify(
+    env,
+    device,
+    {
+      es: {
+        title: "Falta poco ⏳",
+        body:
+          `La sonda marca ${temperature.toFixed(1)} °C: faltan ${remaining} °C para llegar a ${device.target} °C.` +
+          (minutes ? ` A este ritmo, ${minutes} min aprox.` : ""),
+      },
+      en: {
+        title: "Almost there ⏳",
+        body:
+          `The probe reads ${temperature.toFixed(1)} °C: ${remaining} °C to go (target ${device.target} °C).` +
+          (minutes ? ` About ${minutes} min at this rate.` : ""),
+      },
+    },
+    `termalab-${device.id}-near`,
+  );
+}
+
+/** Valida las lecturas guardadas: [[segundosAtrás, temperatura|null], ...] -> ordenadas de la más vieja a la más nueva. */
+function parseBacklog(raw, now) {
+  if (!Array.isArray(raw)) return [];
+  const items = [];
+  for (const entry of raw.slice(0, BACKLOG_MAX_ITEMS)) {
+    if (!Array.isArray(entry)) continue;
+    const age = Number(entry[0]);
+    if (!Number.isFinite(age) || age <= 0 || age > BACKLOG_MAX_AGE_S) continue;
+    let temperature = null;
+    if (entry[1] != null) {
+      temperature = Number(entry[1]);
+      if (!Number.isFinite(temperature) || temperature < -50 || temperature > 1100) continue;
+      temperature = Math.round(temperature * 100) / 100;
+    }
+    items.push({ at: now - Math.round(age * 1000), temperature, probe: temperature == null ? "open" : "ok" });
+  }
+  return items.sort((a, b) => a.at - b.at);
 }
 
 async function postReading(env, ctx, id, request, now) {
@@ -153,30 +223,60 @@ async function postReading(env, ctx, id, request, now) {
     temperature = Math.round(temperature * 100) / 100;
   }
 
-  const statements = [];
-  let reachedNow = false;
-  if (
-    device.active === 1 &&
-    device.reached_at == null &&
-    temperature != null &&
-    temperature >= device.target - READY_TOLERANCE_C
-  ) {
-    reachedNow = true;
+  // Si hubo un corte, el módulo manda junto con la lectura actual las que guardó mientras tanto.
+  const backlog = parseBacklog(body.backlog, now);
+
+  // ¿Llegó al objetivo? Puede haber pasado durante el corte: vale la primera lectura que lo alcanzó.
+  const cooking = device.active === 1 && device.reached_at == null;
+  const goal = device.target - READY_TOLERANCE_C;
+  let reachedAt = null;
+  let reachedTemperature = null;
+  if (cooking) {
+    const earlier = backlog.find(
+      (item) => item.at >= (device.started_at ?? 0) && item.temperature != null && item.temperature >= goal,
+    );
+    if (earlier) {
+      reachedAt = earlier.at;
+      reachedTemperature = temperature ?? earlier.temperature;
+    } else if (temperature != null && temperature >= goal) {
+      reachedAt = now;
+      reachedTemperature = temperature;
+    }
   }
-  statements.push(
+  const reachedNow = reachedAt != null;
+
+  // Aviso anticipado: una sola vez por cocción, cuando faltan NEAR_MARGIN_C grados o menos.
+  const nearNow =
+    cooking &&
+    !reachedNow &&
+    device.near_at == null &&
+    temperature != null &&
+    temperature >= device.target - NEAR_MARGIN_C;
+
+  const statements = [
     env.DB.prepare(
       `UPDATE devices SET last_temp = ?, last_probe = ?, last_seen = ?,
          reached_at = CASE WHEN ? THEN ? ELSE reached_at END,
+         near_at = CASE WHEN ? THEN ? ELSE near_at END,
          start_temp = CASE WHEN active = 1 AND start_temp IS NULL THEN ? ELSE start_temp END
        WHERE id = ?`,
-    ).bind(temperature, probe, now, reachedNow ? 1 : 0, now, temperature, id),
-  );
-  if (now - (device.last_history_at ?? 0) >= HISTORY_EVERY_MS) {
+    ).bind(temperature, probe, now, reachedNow ? 1 : 0, reachedAt, nearNow ? 1 : 0, now, temperature, id),
+  ];
+
+  // Historial: una muestra cada HISTORY_EVERY_MS, contando también las guardadas durante el corte.
+  let lastHistoryAt = device.last_history_at ?? 0;
+  for (const item of [...backlog, { at: now, temperature, probe }]) {
+    if (item.at - lastHistoryAt < HISTORY_EVERY_MS) continue;
+    lastHistoryAt = item.at;
     statements.push(
       env.DB.prepare(
         "INSERT INTO readings (device_id, measured_at, temperature, probe) VALUES (?, ?, ?, ?)",
-      ).bind(id, now, temperature, probe),
-      env.DB.prepare("UPDATE devices SET last_history_at = ? WHERE id = ?").bind(now, id),
+      ).bind(id, item.at, item.temperature, item.probe),
+    );
+  }
+  if (statements.length > 1) {
+    statements.push(
+      env.DB.prepare("UPDATE devices SET last_history_at = ? WHERE id = ?").bind(lastHistoryAt, id),
       env.DB.prepare("DELETE FROM readings WHERE device_id = ? AND measured_at < ?").bind(
         id,
         now - HISTORY_KEEP_MS,
@@ -185,8 +285,10 @@ async function postReading(env, ctx, id, request, now) {
   }
   await env.DB.batch(statements);
 
-  if (reachedNow) {
-    const job = notifyGoal(env, device, temperature);
+  if (reachedNow || nearNow) {
+    const job = reachedNow
+      ? notifyGoal(env, device, reachedTemperature)
+      : notifyNear(env, device, temperature, now);
     if (ctx?.waitUntil) ctx.waitUntil(job);
     else await job;
   }
@@ -240,11 +342,14 @@ async function postSession(env, id, request, now) {
     if (!Number.isFinite(target) || target < MIN_TARGET || target > MAX_TARGET) {
       return error(400, `El objetivo debe estar entre ${MIN_TARGET} y ${MAX_TARGET} °C.`);
     }
+    // Si la cocción empieza a menos de NEAR_MARGIN_C del objetivo, el aviso anticipado no tiene sentido.
     await env.DB.prepare(
       `UPDATE devices SET target = ?, active = 1, started_at = ?, start_temp = last_temp,
-         reached_at = NULL WHERE id = ?`,
+         reached_at = NULL,
+         near_at = CASE WHEN last_temp >= ? - ${NEAR_MARGIN_C} THEN ? ELSE NULL END
+       WHERE id = ?`,
     )
-      .bind(Math.round(target * 10) / 10, now, id)
+      .bind(Math.round(target * 10) / 10, now, target, now, id)
       .run();
   } else if (body.action === "stop") {
     await env.DB.prepare("UPDATE devices SET active = 0 WHERE id = ?").bind(id).run();
@@ -255,10 +360,11 @@ async function postSession(env, id, request, now) {
     }
     await env.DB.prepare(
       `UPDATE devices SET target = ?,
-         reached_at = CASE WHEN last_temp >= ? - ${READY_TOLERANCE_C} THEN reached_at ELSE NULL END
+         reached_at = CASE WHEN last_temp >= ? - ${READY_TOLERANCE_C} THEN reached_at ELSE NULL END,
+         near_at = CASE WHEN last_temp >= ? - ${NEAR_MARGIN_C} THEN near_at ELSE NULL END
        WHERE id = ?`,
     )
-      .bind(Math.round(target * 10) / 10, target, id)
+      .bind(Math.round(target * 10) / 10, target, target, id)
       .run();
   } else {
     return error(400, "Acción desconocida (start, stop o target).");

@@ -65,6 +65,12 @@ async function request<T>(pairing: Pairing, path: string, init: RequestInit = {}
 
 export const fetchStatus = (p: Pairing) => request<DeviceStatus>(p, "");
 
+export type HistoryPoint = { t: string; temperature: number | null };
+
+/** Historial reciente (una muestra cada 15 s), para estimar a qué ritmo sube la temperatura. */
+export const fetchHistory = (p: Pairing, minutes: number) =>
+  request<{ points: HistoryPoint[] }>(p, `/history?minutes=${minutes}`);
+
 export const sendSession = (p: Pairing, action: "start" | "stop" | "target", target?: number) =>
   request<DeviceStatus>(p, "/session", {
     method: "POST",

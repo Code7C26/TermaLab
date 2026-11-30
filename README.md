@@ -40,19 +40,22 @@ Disponible:
 
 - Firmware del ESP32: lectura del MAX6675, portal de configuración Wi‑Fi, envío HTTPS, alarma local con buzzer y LED de estado (`firmware/`).
 - API con lecturas reales, historial de 3 días, sesión de cocción con objetivo y alarma (`/api/v1`).
+- Aviso anticipado: cuando faltan 5 °C para el objetivo llega un primer aviso con los minutos estimados según el ritmo al que sube la temperatura. La app muestra esos minutos durante toda la cocción.
+- Microcortes: si se cae la conexión, el módulo guarda una lectura cada 5 s (hasta 10 minutos) y las envía juntas al volver; el servidor completa el historial y, si la comida llegó al objetivo durante el corte, avisa apenas se reconecta. Mientras tanto la app sigue mostrando la última lectura y aclara de cuándo es.
 - Alta de módulos con clave propia para la ESP32 y código de vinculación para las apps (en la base solo se guardan hashes).
-- Notificaciones push web (VAPID) cuando la comida llega al objetivo, también con la app cerrada.
-- Web instalable (PWA) con ícono, pantalla completa, vinculación de módulo y modo demostración, publicada en [termalab.termalab-cocina.workers.dev](https://termalab.termalab-cocina.workers.dev/).
+- Notificaciones push web (VAPID) cuando faltan 5 °C y cuando la comida llega al objetivo, también con la app cerrada.
+- Web instalable (PWA) con ícono, pantalla completa, vinculación de módulo y modo demostración, publicada en [termalab.termalab-cocina.workers.dev](https://termalab.termalab-cocina.workers.dev/). En una notebook o un proyector ocupa toda la pantalla, para que la temperatura se lea de lejos.
 - Web en español e inglés. Los avisos push llegan en el idioma elegido en cada celular.
 - Módulo ESP32 funcionando con la sonda: manda lecturas reales al servidor.
 - Carcasa v0.4 para ESP32 + MAX6675, impresa y probada; la tapa tiene un reborde que une el labio con las paredes (`design/modelos 3d/`).
 - Carcasa v0.5: tapa nueva con pulsador táctil de 12 × 12 mm y el logo grabado.
-- 14 pruebas automáticas (lógica de temperatura, API sobre SQLite y cifrado push).
+- 18 pruebas automáticas (lógica de temperatura, API sobre SQLite y cifrado push).
 - Precisión medida en dos puntos: 1,2 °C en hielo (esperado 0 °C) y 98,5 °C en agua hirviendo (esperado 100 °C), dentro de ±2 °C. Detalle en [`docs/PRUEBAS_DE_PRECISION.md`](docs/PRUEBAS_DE_PRECISION.md).
-- Material de la presentación final: pitch, guion, kit de impresión y evidencias (`entregables/`).
+- Material de la presentación final: pitch, guion, kit de impresión, cartel, banners, spot de video y evidencias (`entregables/`).
 
 Pendiente:
 
+- Cargar en el módulo y probar el firmware nuevo: lecturas guardadas ante microcortes, doble pitido de aviso anticipado y pantalla OLED opcional. Compila para el ESP32, pero falta la prueba en el hardware.
 - Ajustes finales de la carcasa a partir de la primera impresión.
 - Probar la precisión en una cocción real (hielo y agua hirviendo ya están medidos). Protocolo en [`docs/PRUEBAS_DE_PRECISION.md`](docs/PRUEBAS_DE_PRECISION.md).
 - Validar la sonda y el cable para uso continuo dentro del horno.
@@ -78,6 +81,9 @@ Todo el material del pitch está en [`entregables/`](entregables/). Conviene emp
 | [`fuentes/`](entregables/fuentes/) | Tipografía DM Sans (licencia OFL): instalarla en la compu donde se abra el pptx |
 | [`Guion_y_plan_TermaLab.docx`](entregables/Guion_y_plan_TermaLab.docx) | Guion, reparto, demo, preguntas del jurado y plan de validación |
 | [`Kit_impresion_TermaLab.pdf`](entregables/Kit_impresion_TermaLab.pdf) | Flyer, stickers, credenciales y resumen ejecutivo |
+| [`cartel/`](entregables/cartel/) | Cartel A1 para colgar detrás de los expositores, también partido en 8 hojas A4 |
+| [`banners/`](entregables/banners/) | Banner de frente de mesa (120 × 60 cm) y banner parado (85 × 200 cm) |
+| [`video/Spot_TermaLab.mp4`](entregables/video/Spot_TermaLab.mp4) | Spot animado de 25 segundos, sin sonido |
 | [`Textos_y_guiones_difusion.md`](entregables/Textos_y_guiones_difusion.md) | Guiones de video y textos para redes |
 | [`evidencias/`](entregables/evidencias/) | Salida de las pruebas automáticas y respuesta de la demo pública |
 
@@ -140,7 +146,7 @@ Abrila desde el ícono, vinculá el módulo y tocá **Activar** en Avisos.
 ### Pruebas
 
 ```bash
-pnpm test        # 14 pruebas: lógica de temperatura + API + cifrado push
+pnpm test        # 18 pruebas: lógica de temperatura + API + cifrado push
 pnpm build
 pnpm test:rendered
 ```
@@ -149,7 +155,7 @@ pnpm test:rendered
 
 | Método | Ruta | Quién | Para qué |
 |---|---|---|---|
-| POST | `/api/v1/devices/:id/readings` | módulo (`X-Device-Key`) | enviar temperatura; responde objetivo, alarma e intervalo |
+| POST | `/api/v1/devices/:id/readings` | módulo (`X-Device-Key`) | enviar temperatura y, tras un corte, las lecturas guardadas (`backlog`); responde objetivo, alarma e intervalo |
 | GET | `/api/v1/devices/:id` | app (`X-App-Key`) | estado actual |
 | GET | `/api/v1/devices/:id/history?minutes=60` | app | historial |
 | POST | `/api/v1/devices/:id/session` | app | `{"action":"start"\|"stop"\|"target","target":63}` |

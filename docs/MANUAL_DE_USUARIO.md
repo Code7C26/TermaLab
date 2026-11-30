@@ -80,8 +80,11 @@ No hace falta bajar nada de una tienda de aplicaciones.
 3. En la pestaña **Medición** elegí el tipo de preparación o ajustá el
    objetivo con los botones − y +.
 4. Tocá **Empezar cocción**. La pantalla muestra la temperatura actual,
-   cuántos grados faltan y el tiempo transcurrido.
-5. Cuando la comida llega al objetivo:
+   cuántos grados faltan, el tiempo transcurrido y, cuando ya hay lecturas
+   suficientes, los minutos estimados para llegar.
+5. Cuando faltan 5 °C llega un aviso anticipado al celular, con los minutos
+   estimados, y el módulo hace dos pitidos cortos. Cuando la comida llega al
+   objetivo:
    - el módulo hace tres pitidos repetidos,
    - la aplicación muestra **¡Llegó al objetivo!**,
    - llega un aviso al celular.
@@ -106,6 +109,7 @@ El objetivo se puede ajustar entre 40 °C y 100 °C.
 | Parpadeo rápido | Sin Wi‑Fi | Revisar el router o reconfigurar la red |
 | Doble parpadeo | Hay Wi‑Fi pero el servidor no responde, o la clave es incorrecta | Revisar la dirección del servidor, el ID y la clave |
 | Parpadeo lento | Sonda desconectada | Revisar los dos cables de la sonda en la bornera |
+| Dos pitidos cortos | Faltan 5 °C para el objetivo | Nada: es el aviso anticipado |
 | Tres pitidos repetidos | La comida llegó al objetivo | Un toque al pulsador lo silencia |
 | Un pitido corto | Encendido, o se abrió la configuración | Nada |
 
@@ -114,13 +118,18 @@ El objetivo se puede ajustar entre 40 °C y 100 °C.
 | Mensaje | Qué significa |
 |---|---|
 | Módulo online | El módulo está enviando lecturas |
-| Módulo apagado | No llegan lecturas hace más de 20 segundos. Revisá que esté enchufado y con Wi‑Fi |
+| Módulo apagado | No llegan lecturas hace más de 20 segundos. La aplicación muestra la última lectura y hace cuánto llegó. Revisá que esté enchufado y con Wi‑Fi |
 | Revisá la sonda | El módulo funciona pero no detecta la sonda |
 | Sin internet | El celular no tiene conexión |
 | Demo online | Estás en modo demostración, sin módulo vinculado |
 
 Si se corta el Wi‑Fi durante una cocción, el buzzer del módulo suena igual al
-llegar al último objetivo que recibió.
+llegar al último objetivo que recibió. Además, el módulo guarda hasta 10
+minutos de lecturas y las envía cuando vuelve la conexión, así el historial
+no queda con huecos.
+
+La aplicación en una computadora o un proyector ocupa toda la pantalla, para
+que la temperatura se lea de lejos.
 
 ## Ajustes
 
