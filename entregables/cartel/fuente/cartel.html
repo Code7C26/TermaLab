@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cartel TermaLab Cocina · A1 vertical</title>
+<!--
+  Cartel vertical A1 (594 × 841 mm) para colgar detrás de los expositores.
+  Para regenerar el PDF: ver hacer_cartel.cjs en esta carpeta.
+  Todas las medidas están en milímetros reales de impresión.
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  @page { size: 594mm 841mm; margin: 0; }
+
+  :root {
+    --navy: #001F46;
+    --cyan: #00B6CB;
+    --orange: #FD5C00;
+    --ink: #44526A;
+    --light: #F7F8F8;
+    --line: #DCE3E8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 594mm;
+    height: 841mm;
+    background: var(--navy);
+    font-family: "DM Sans", sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    position: relative;
+    width: 594mm;
+    height: 841mm;
+    overflow: hidden;
+    background: var(--navy);
+    color: #fff;
+  }
+
+  /* ---------- parte superior: logo y titular ---------- */
+  .logo {
+    position: absolute;
+    left: 40.5mm;
+    top: 34mm;
+    height: 48mm;
+    width: auto;
+  }
+
+  h1 {
+    position: absolute;
+    left: 42mm;
+    top: 100mm;
+    font-size: 92mm;
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.028em;
+  }
+  h1 span { display: block; white-space: nowrap; }
+  h1 b { font-weight: 700; color: var(--orange); }
+
+  /* ---------- parte media: los tres pasos ---------- */
+  .steps {
+    position: absolute;
+    left: 42mm;
+    top: 398mm;
+    width: 300mm;
+    list-style: none;
+    display: grid;
+    gap: 16mm;
+  }
+  .steps li { display: grid; grid-template-columns: 34mm 1fr; align-items: start; }
+  .steps .n {
+    font-size: 50mm;
+    font-weight: 700;
+    line-height: 0.86;
+    color: var(--orange);
+  }
+  .steps strong {
+    display: block;
+    font-size: 25mm;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .steps small {
+    display: block;
+    margin-top: 3.5mm;
+    font-size: 12.5mm;
+    font-weight: 500;
+    line-height: 1.22;
+    color: #C9D6E6;
+  }
+
+  /* ---------- réplica simple de la pantalla de la app ---------- */
+  .phone {
+    position: absolute;
+    right: 42mm;
+    top: 292mm;
+    width: 178mm;
+    height: 346mm;
+    background: #fff;
+    border-radius: 21mm;
+    color: #111;
+    padding: 13mm 13mm 0;
+  }
+  .phone .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 13mm;
+  }
+  .phone .bar img { height: 13mm; width: auto; }
+  .phone .badge {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    font-size: 5.8mm;
+    font-weight: 500;
+    color: #8a8a8a;
+  }
+  .phone .badge i { width: 2.4mm; height: 2.4mm; border-radius: 50%; background: #111; }
+
+  .gauge {
+    position: relative;
+    width: 126mm;
+    height: 126mm;
+    margin: 55mm auto 0;
+    border-radius: 50%;
+    border: 1.3mm solid #e4e4e4;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .gauge::after {            /* marcador sobre el aro, en la posición de 80 °C */
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6mm;
+    height: 6mm;
+    margin: -3mm 0 0 -3mm;
+    border-radius: 50%;
+    background: #111;
+    border: 1.2mm solid #fff;
+    transform: rotate(68deg) translateY(-62.35mm);
+  }
+  .gauge .label { font-size: 5.2mm; font-weight: 500; letter-spacing: 0.1em; color: #8a8a8a; }
+  .gauge .value {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin-top: 2mm;
+    font-size: 44mm;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  .gauge .value sup { font-size: 9.5mm; font-weight: 400; letter-spacing: 0; color: #8a8a8a; margin: 2mm 0 0 2mm; line-height: 1; }
+  .gauge .state { margin-top: 2.5mm; font-size: 7.6mm; font-weight: 600; color: #111; }
+
+  .phone .msg { margin-top: 9mm; text-align: center; }
+  .phone .msg strong { display: block; font-size: 9.4mm; font-weight: 600; }
+  .phone .msg span { display: block; margin-top: 1.4mm; font-size: 6.5mm; color: #8a8a8a; }
+
+  .phone .target {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 9mm;
+    padding: 0 6mm;
+    height: 21mm;
+    border: 0.5mm solid #e4e4e4;
+    border-radius: 6mm;
+    font-size: 6.8mm;
+    color: #8a8a8a;
+    font-weight: 500;
+  }
+  .phone .target b { font-size: 8.6mm; font-weight: 600; color: #111; }
+
+  .phone .cta-btn {
+    display: grid;
+    place-items: center;
+    margin-top: 5mm;
+    height: 21mm;
+    border-radius: 6mm;
+    background: #111;
+    color: #fff;
+    font-size: 7.4mm;
+    font-weight: 500;
+  }
+
+  .phone .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 9mm;
+    padding: 2mm;
+    height: 24mm;
+    border: 0.5mm solid #e4e4e4;
+    border-radius: 7mm;
+    font-size: 6.2mm;
+    font-weight: 500;
+    color: #8a8a8a;
+  }
+  .phone .tabs span { display: grid; place-items: center; border-radius: 5mm; }
+  .phone .tabs span:first-child { background: #f2f2f2; color: #111; }
+
+  /* notificación: se asoma por la izquierda del celular */
+  .notif {
+    position: absolute;
+    top: 33mm;
+    left: -34mm;
+    width: 172mm;
+    display: grid;
+    grid-template-columns: 21mm 1fr;
+    gap: 6mm;
+    align-items: center;
+    padding: 6.5mm 7.5mm;
+    background: #fff;
+    border-radius: 8.5mm;
+    box-shadow: 0 5mm 16mm rgba(0, 12, 32, 0.42), 0 0 0 0.4mm rgba(0, 31, 70, 0.08);
+    color: var(--navy);
+  }
+  .notif .icon {
+    width: 21mm;
+    height: 21mm;
+    border-radius: 5.5mm;
+    background: var(--orange);
+    display: grid;
+    place-items: center;
+  }
+  .notif .icon svg { width: 12mm; height: 12mm; }
+  .notif em { display: block; font-style: normal; font-size: 5.2mm; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B7A8F; }
+  .notif strong { display: block; font-size: 12.5mm; font-weight: 700; line-height: 1.08; margin-top: 0.6mm; }
+  .notif span { display: block; font-size: 6.8mm; font-weight: 500; color: var(--ink); margin-top: 0.8mm; }
+
+  /* ---------- parte inferior: QR ---------- */
+  .gradient {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 176mm;
+    height: 7mm;
+    background: linear-gradient(90deg, var(--cyan), var(--orange));
+  }
+  .cta {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 176mm;
+    background: var(--light);
+    color: var(--navy);
+    display: grid;
+    grid-template-columns: 142mm 1fr;
+    gap: 24mm;
+    align-items: center;
+    padding: 0 42mm;
+  }
+  .cta .qr {
+    width: 142mm;
+    height: 142mm;
+    background: #fff;
+    border: 0.6mm solid var(--line);
+    border-radius: 7mm;
+    padding: 3mm;
+  }
+  .cta .qr img { display: block; width: 100%; height: 100%; }
+  .cta h2 {
+    font-size: 50mm;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.028em;
+    white-space: nowrap;
+  }
+  .cta p { margin-top: 8mm; font-size: 15.5mm; font-weight: 500; line-height: 1.2; color: var(--ink); }
+  .cta .url { margin-top: 9mm; font-size: 13.4mm; font-weight: 700; color: var(--navy); white-space: nowrap; letter-spacing: -0.012em; }
+  .cta .foot { margin-top: 9mm; font-size: 8.4mm; font-weight: 500; color: #5A6880; white-space: nowrap; }
+  .cta .foot b { font-weight: 700; color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <img class="logo" src="logo_claro_x3.png" alt="TermaLab">
+  <h1>
+    <span>Tu comida,</span>
+    <span>en el <b>punto</b></span>
+    <span><b>justo.</b></span>
+  </h1>
+
+  <ol class="steps">
+    <li>
+      <span class="n">1</span>
+      <div><strong>Pinchás la sonda</strong><small>Queda en la comida.<br>El módulo, afuera del horno.</small></div>
+    </li>
+    <li>
+      <span class="n">2</span>
+      <div><strong>Elegís el objetivo</strong><small>Carne, pollo, pan<br>o la temperatura que quieras.</small></div>
+    </li>
+    <li>
+      <span class="n">3</span>
+      <div><strong>Te avisamos</strong><small>Cuando falta poco y cuando<br>está listo, en tu celular.</small></div>
+    </li>
+  </ol>
+
+  <div class="phone">
+    <div class="bar">
+      <img src="logo_color.png" alt="">
+      <span class="badge"><i></i>Módulo online</span>
+    </div>
+    <div class="gauge">
+      <div>
+        <div class="label">SONDA INTERNA</div>
+        <div class="value">80.0<sup>°C</sup></div>
+        <div class="state">Está listo</div>
+      </div>
+    </div>
+    <div class="msg">
+      <strong>¡Llegó al objetivo!</strong>
+      <span>Podés retirar la preparación.</span>
+    </div>
+    <div class="target"><span>Objetivo</span><b>80 °C</b></div>
+    <div class="cta-btn">Terminar cocción</div>
+    <div class="tabs"><span>Medición</span><span>Cuenta</span></div>
+
+    <div class="notif">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <div>
+        <em>TermaLab Cocina</em>
+        <strong>¡Está listo!</strong>
+        <span>La sonda marca 80 °C. Objetivo: 80 °C.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gradient"></div>
+  <div class="cta">
+    <div class="qr"><img src="qr_app.svg" alt="Código QR de la app"></div>
+    <div>
+      <h2>Probá la app</h2>
+      <p>Escaneá el código<br>y abrila en tu celular.</p>
+      <div class="url">termalab.termalab-cocina.workers.dev</div>
+      <div class="foot"><b>Oreste Berta · Julián Ledesma</b></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

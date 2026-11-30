@@ -1,0 +1,26 @@
+✔ rechaza claves incorrectas (13.792625ms)
+✔ el código de vinculación acepta guiones y minúsculas (0.976125ms)
+✔ flujo completo: lectura, cocción, objetivo y alarma (3.756708ms)
+✔ sonda desconectada y valores inválidos (1.570709ms)
+✔ desconectado cuando pasan más de 20 s sin lecturas (0.646875ms)
+✔ historial cada 15 s y filtrado por minutos (4.0925ms)
+✔ suscripción push y aviso al llegar al objetivo (4.038708ms)
+✔ aviso anticipado: un push cuando faltan 5 °C y otro al llegar (4.09275ms)
+✔ microcorte: las lecturas guardadas por el módulo entran al historial (0.860125ms)
+✔ microcorte: si llegó al objetivo durante el corte, queda registrado y avisa al volver (2.176292ms)
+✔ cifrado aes128gcm: el navegador puede descifrarlo (RFC 8291) (0.822416ms)
+✔ JWT VAPID firmado con ES256 y verificable con la clave pública (0.50825ms)
+✔ clasifica una cocción debajo, en y encima del objetivo (0.320583ms)
+✔ calcula el avance entre el inicio y el objetivo (0.057333ms)
+✔ ubica el indicador entre el extremo frío y el caliente (0.043625ms)
+✔ formatea el tiempo transcurrido de una medición (0.060834ms)
+✔ la simulación avanza sin superar el objetivo (0.08775ms)
+✔ estima cuánto falta según el ritmo de subida (0.070208ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.800375

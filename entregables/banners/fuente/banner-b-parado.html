@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TermaLab · Banner B · Parado 85 × 200 cm</title>
+<!--
+  Banner B: parado (roll-up / porta banner), 85 × 200 cm. Todo es vectorial:
+  también sirve a 80 × 190 o más chico sobre cartón pluma.
+  Los 10 cm de abajo son solo fondo azul: es la parte que queda dentro de la base del roll-up.
+  Para regenerar el PDF: abrir en Chrome > Imprimir > Guardar como PDF
+  (márgenes: ninguno, gráficos de fondo activados), o con Chrome sin ventana:
+    chrome --headless --no-pdf-header-footer --print-to-pdf=salida.pdf banner-b-parado.html
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  @page { size: 850mm 2000mm; margin: 0; }
+  :root {
+    --navy: #022147;
+    --panel: #0A2A52;
+    --cyan: #03B7CB;
+    --teal: #00808F;
+    --orange: #FD7121;
+    --slate: #44526A;
+    --line: #D5DEE8;
+    --soft: #B9CADF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 850mm; height: 2000mm; }
+  body {
+    font-family: "DM Sans", sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .banner {
+    position: relative; width: 850mm; height: 2000mm; overflow: hidden;
+    background: #fff; color: var(--navy);
+  }
+  .banner > * { position: absolute; }
+
+  .logo { left: 70mm; top: 100mm; width: 500mm; }
+
+  h1 {
+    left: 64mm; top: 318mm;
+    font-size: 130mm; line-height: 0.95; font-weight: 700; letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+  h1 em { font-style: normal; color: var(--orange); }
+
+  .sub {
+    left: 70mm; top: 716mm;
+    font-size: 38mm; line-height: 1.14; font-weight: 400; color: var(--slate);
+  }
+
+  /* ---- QR ---- */
+  .qr {
+    left: 70mm; top: 880mm; width: 345mm;
+    background: var(--panel); border-radius: 16mm; padding: 22mm 22mm 24mm; color: #fff;
+  }
+  .qr img { display: block; width: 301mm; height: 301mm; border-radius: 7mm; }
+  .qr strong { display: block; margin-top: 17mm; font-size: 32mm; line-height: 1; font-weight: 700; letter-spacing: -0.012em; white-space: nowrap; }
+  .qr .url { display: block; margin-top: 10mm; font-size: 14.2mm; line-height: 1; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+  .qr .note { display: block; margin-top: 11mm; font-size: 14.5mm; line-height: 1.25; font-weight: 400; color: var(--soft); }
+
+  /* ---- kit ---- */
+  .kit { left: 70mm; top: 1392mm; width: 345mm; list-style: none; }
+  .kit li {
+    display: flex; align-items: center; gap: 11mm;
+    font-size: 25mm; line-height: 1; font-weight: 600; padding: 9.5mm 0;
+    border-top: 1.2mm solid var(--line);
+  }
+  .kit li:last-child { border-bottom: 1.2mm solid var(--line); }
+  .kit li::before { content: ""; width: 9mm; height: 9mm; border-radius: 50%; background: var(--cyan); flex: none; }
+  .kit li:last-child::before { background: var(--orange); }
+
+  /* ---- celular ---- */
+  .phone { left: 455mm; top: 880mm; width: 325mm; height: 666.7mm; }
+  .phone text { font-family: "DM Sans", sans-serif; }
+
+  /* ---- pasos ---- */
+  .steps {
+    left: 70mm; top: 1612mm; width: 710mm;
+    display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 26mm;
+  }
+  .steps div { border-top: 2.4mm solid var(--navy); padding-top: 13mm; }
+  .steps b { display: block; font-size: 46mm; line-height: 1; font-weight: 700; color: var(--orange); letter-spacing: -0.02em; }
+  .steps strong { display: block; margin-top: 7mm; font-size: 33mm; line-height: 1; font-weight: 700; }
+  .steps span { display: block; margin-top: 7mm; font-size: 16.5mm; line-height: 1.24; font-weight: 400; color: var(--slate); }
+
+  .foot {
+    left: 70mm; right: 70mm; top: 1836mm;
+    display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap;
+  }
+  .foot .team { font-size: 21mm; font-weight: 600; }
+  .foot .team i { font-style: normal; color: var(--cyan); padding: 0 4mm; }
+  .foot .state { font-size: 13.5mm; font-weight: 500; color: var(--slate); }
+
+  .base { left: 0; top: 1900mm; width: 850mm; height: 100mm; background: var(--panel); }
+</style>
+</head>
+<body>
+<div class="banner">
+  <img class="logo" src="termalab-logo.svg" alt="TermaLab">
+
+  <h1>Tu comida,<br>en el <em>punto</em><br><em>justo</em></h1>
+  <p class="sub">La temperatura de tu cocina,<br>en tu celular.</p>
+
+  <div class="qr">
+    <img src="qr-app.svg" alt="QR de la web de TermaLab">
+    <strong>Escaneá y probalo</strong>
+    <span class="url">termalab.termalab-cocina.workers.dev</span>
+    <span class="note">Se abre en el navegador, sin instalar nada. Sin módulo vinculado muestra datos de demostración.</span>
+  </div>
+
+  <ul class="kit">
+    <li>Sonda</li>
+    <li>Módulo Wi-Fi</li>
+    <li>Web instalable</li>
+  </ul>
+
+  <!-- Pantalla de medición de la web (textos reales de la app), dibujada en vectores. -->
+  <svg class="phone" viewBox="0 0 390 800" role="img" aria-label="La web de TermaLab en un celular: 63,0 °C, llegó al objetivo">
+    <rect width="390" height="800" rx="58" fill="#0B1424"/>
+    <rect x="13" y="13" width="364" height="774" rx="46" fill="#fff"/>
+    <rect x="147" y="27" width="96" height="27" rx="13.5" fill="#0B1424"/>
+
+    <image href="termalab-logo.svg" x="34" y="76" width="112.4" height="34"/>
+    <circle cx="263" cy="93" r="3.6" fill="#1FA85A"/>
+    <text x="272" y="97.4" font-size="12.5" font-weight="500" fill="#111">Módulo online</text>
+
+    <text x="34" y="150" font-size="10.5" font-weight="600" letter-spacing="1.4" fill="#8a8a8a">TERMALAB COCINA</text>
+    <text x="34" y="178" font-size="21" font-weight="600" letter-spacing="-.2" fill="#111">Tu comida, en el punto justo.</text>
+
+    <g font-size="13" font-weight="600" text-anchor="middle">
+      <rect x="34.8" y="200.8" width="100.4" height="40.4" rx="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+      <text x="85" y="225.6" fill="#111">Carne</text>
+      <rect x="144.6" y="200.6" width="100.8" height="40.8" rx="12" fill="#fff" stroke="#e4e4e4" stroke-width="1.2"/>
+      <text x="195" y="225.6" fill="#8a8a8a">Pollo</text>
+      <rect x="254.6" y="200.6" width="100.8" height="40.8" rx="12" fill="#fff" stroke="#e4e4e4" stroke-width="1.2"/>
+      <text x="305" y="225.6" fill="#8a8a8a">Pan</text>
+    </g>
+
+    <circle cx="195" cy="390" r="112" fill="none" stroke="#111" stroke-width="4"/>
+    <text x="195" y="345" font-size="10.5" font-weight="600" letter-spacing="1.4" fill="#8a8a8a" text-anchor="middle">SONDA INTERNA</text>
+    <text x="189" y="414" font-size="68" font-weight="400" letter-spacing="-2" fill="#111" text-anchor="middle">63.0</text>
+    <text x="257.5" y="380" font-size="17" font-weight="500" fill="#111">°C</text>
+    <text x="195" y="446" font-size="13.5" font-weight="500" fill="#8a8a8a" text-anchor="middle">Está listo</text>
+
+    <text x="195" y="546" font-size="17" font-weight="700" fill="#111" text-anchor="middle">¡Llegó al objetivo!</text>
+    <text x="195" y="568" font-size="12.5" font-weight="400" fill="#8a8a8a" text-anchor="middle">Podés retirar la preparación.</text>
+
+    <rect x="34.6" y="592.6" width="320.8" height="56.8" rx="15" fill="#fff" stroke="#e4e4e4" stroke-width="1.2"/>
+    <text x="52" y="625.8" font-size="13.5" font-weight="500" fill="#8a8a8a">Objetivo</text>
+    <rect x="226.6" y="606.6" width="28.8" height="28.8" rx="9" fill="#fff" stroke="#e4e4e4" stroke-width="1.2"/>
+    <path d="M235.5 621h11" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="285" y="626" font-size="14.5" font-weight="700" fill="#111" text-anchor="middle">63 °C</text>
+    <rect x="314.6" y="606.6" width="28.8" height="28.8" rx="9" fill="#fff" stroke="#e4e4e4" stroke-width="1.2"/>
+    <path d="M323.5 621h11M329 615.5v11" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>
+
+    <rect x="34" y="662" width="322" height="52" rx="15" fill="#111"/>
+    <text x="195" y="693" font-size="14.5" font-weight="600" fill="#fff" text-anchor="middle">Terminar cocción</text>
+
+    <rect x="34.6" y="728.6" width="320.8" height="44.8" rx="15" fill="#fff" stroke="#e4e4e4" stroke-width="1.2"/>
+    <rect x="39.5" y="733.5" width="153" height="35" rx="11" fill="#f1f1f1"/>
+    <text x="116" y="755.6" font-size="12.5" font-weight="600" fill="#111" text-anchor="middle">Medición</text>
+    <text x="274" y="755.6" font-size="12.5" font-weight="500" fill="#8a8a8a" text-anchor="middle">Cuenta</text>
+  </svg>
+
+  <div class="steps">
+    <div><b>01</b><strong>Medir</strong><span>La sonda toma la temperatura de la comida.</span></div>
+    <div><b>02</b><strong>Elegir</strong><span>El objetivo se elige desde el celular.</span></div>
+    <div><b>03</b><strong>Avisar</strong><span>El módulo suena y la app te avisa.</span></div>
+  </div>
+
+  <div class="foot">
+    <span class="team">Oreste Berta<i>·</i>Julián Ledesma</span>
+  </div>
+
+  <div class="base"></div>
+</div>
+</body>
+</html>

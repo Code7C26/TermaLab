@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Spot TermaLab Cocina</title>
+<!--
+  Spot publicitario de TermaLab Cocina (1920 × 1080, 25 s, sin audio).
+  Todo el movimiento sale de la función render(t): el mismo t da siempre el mismo cuadro.
+  - Abrir este archivo en Chrome lo reproduce en bucle para revisarlo.
+  - render.cjs lo captura cuadro a cuadro y arma Spot_TermaLab.mp4.
+  Es una animación ilustrativa: no muestra una cocción real.
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  :root {
+    --navy: #001F46;
+    --navy2: #0B2F5C;
+    --cyan: #00B6CB;
+    --orange: #FD5C00;
+    --ink: #44526A;
+    --light: #F7F8F8;
+    --line: #DCE3E8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "DM Sans", sans-serif; }
+
+  #stage {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1920px; height: 1080px;
+    overflow: hidden;
+    background: var(--navy);
+    transform-origin: 0 0;
+  }
+  .scene { position: absolute; inset: 0; visibility: hidden; opacity: 0; }
+  .navy { background: var(--navy); color: #fff; }
+  .light { background: var(--light); color: var(--navy); }
+  .abs { position: absolute; }
+  .o { color: var(--orange); }
+
+  /* ------------------------------------------------ escena 1: el problema */
+  #s1 .q { left: 130px; top: 290px; font-size: 104px; font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; }
+  #s1 .q span { display: block; white-space: nowrap; }
+  #s1 .cap { left: 136px; top: 720px; font-size: 44px; font-weight: 500; color: #C9D6E6; }
+
+  .oven { left: 1290px; top: 250px; width: 470px; height: 540px; }
+  .oven .body { position: absolute; inset: 0; border: 12px solid #fff; border-radius: 44px; }
+  .oven .knobs { position: absolute; left: 0; right: 0; top: 36px; display: flex; justify-content: center; gap: 46px; }
+  .oven .knobs i { width: 38px; height: 38px; border-radius: 50%; border: 9px solid #fff; }
+  .oven .cavity {
+    position: absolute; left: 46px; right: 46px; top: 122px; bottom: 50px;
+    border-radius: 22px;
+    background: radial-gradient(ellipse at 50% 70%, #FF8A3C 0%, #FD5C00 45%, #7A2C00 100%);
+  }
+  .oven .doorwrap { position: absolute; left: 46px; right: 46px; top: 122px; bottom: 50px; perspective: 1100px; perspective-origin: 50% 100%; }
+  .oven .door {
+    position: absolute; inset: 0;
+    background: var(--navy2);
+    border: 10px solid #fff;
+    border-radius: 22px;
+    transform-origin: 50% 100%;
+  }
+  .oven .door::before {            /* manija */
+    content: ""; position: absolute; left: 70px; right: 70px; top: 30px; height: 12px; border-radius: 6px; background: #fff;
+  }
+  .oven .door::after {             /* ventana */
+    content: ""; position: absolute; left: 54px; right: 54px; top: 86px; bottom: 50px; border-radius: 16px;
+    border: 8px solid rgba(255,255,255,0.85);
+    background: rgba(253, 92, 0, 0.35);
+  }
+  .heat { left: 1290px; top: 20px; width: 470px; height: 240px; overflow: visible; }
+
+  /* ------------------------------------------------ escena 2: los dos pasos */
+  #s2 .step { left: 130px; width: 900px; }
+  #s2 .step .n { font-size: 88px; font-weight: 700; color: var(--orange); line-height: 1; }
+  #s2 .step .t { margin-top: 6px; font-size: 86px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; white-space: nowrap; }
+  #s2 .st1 { top: 190px; }
+  #s2 .st2 { top: 560px; }
+
+  .tray { left: 1085px; top: 792px; width: 520px; height: 14px; border-radius: 7px; background: var(--navy); }
+  .food {
+    left: 1140px; top: 592px; width: 410px; height: 204px;
+    border-radius: 50% 50% 44% 44% / 66% 66% 34% 34%;
+    background: #FFB07A;
+  }
+  .food::after {
+    content: ""; position: absolute; left: 60px; top: 34px; width: 150px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,0.38); transform: rotate(-8deg);
+  }
+  .probe { left: 1345px; top: 690px; width: 0; height: 0; }
+  .probe .rod { position: absolute; left: 0; top: -6px; width: 330px; height: 12px; border-radius: 6px; background: #8E9BAA; }
+  .probe .rod::before { content: ""; position: absolute; left: -22px; top: 0; border-right: 24px solid #8E9BAA; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+  .probe .grip { position: absolute; left: 318px; top: -19px; width: 104px; height: 38px; border-radius: 14px; background: var(--navy); }
+  .cable { left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  .module { left: 1660px; top: 668px; width: 196px; height: 124px; border-radius: 26px; background: var(--navy); }
+  .module i { position: absolute; right: 26px; top: 24px; width: 18px; height: 18px; border-radius: 50%; background: var(--cyan); }
+  .module b { position: absolute; left: 26px; bottom: 22px; font-size: 26px; font-weight: 600; color: #fff; letter-spacing: 0.01em; }
+  .modcap { left: 1500px; top: 822px; width: 400px; text-align: center; font-size: 30px; font-weight: 500; color: var(--ink); line-height: 1.25; }
+
+  .chip {
+    left: 1120px; top: 196px; width: 716px; height: 190px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px 0 48px;
+    background: #fff; border: 3px solid var(--line); border-radius: 44px;
+    box-shadow: 0 24px 60px rgba(0, 31, 70, 0.12);
+  }
+  .chip .lab { font-size: 40px; font-weight: 500; color: var(--ink); }
+  .chip .ctl { display: flex; align-items: center; gap: 26px; }
+  .chip .ctl i {
+    width: 84px; height: 84px; border-radius: 24px; border: 3px solid var(--line);
+    display: grid; place-items: center; font-style: normal; font-size: 54px; font-weight: 500; color: var(--navy); line-height: 1;
+  }
+  .chip .val { min-width: 210px; text-align: center; font-size: 72px; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; white-space: nowrap; }
+
+  /* ------------------------------------------------ escena 3: la app */
+  .phonewrap { left: 150px; top: 56px; width: 602px; height: 1190px; }
+  .phone {
+    position: absolute; left: 0; top: 0; width: 430px; height: 850px;
+    transform: scale(1.4); transform-origin: 0 0;
+    background: #fff; border-radius: 34px; color: #111; overflow: hidden;
+    box-shadow: 0 40px 90px rgba(0, 8, 24, 0.5);
+  }
+  .phone .hd { display: flex; align-items: center; justify-content: space-between; height: 74px; padding: 16px 22px 10px; }
+  .phone .hd img { width: 150px; height: auto; }
+  .phone .hd span { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: #8a8a8a; }
+  .phone .hd span i { width: 6px; height: 6px; border-radius: 50%; background: #111; }
+  .phone .in { padding: 8px 22px 0; }
+  .phone .in p { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 5px; }
+  .phone .in h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; max-width: 330px; }
+  .phone .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 22px 0; }
+  .phone .presets span { display: grid; place-items: center; height: 44px; border: 1px solid #ececec; border-radius: 12px; font-size: 11.5px; font-weight: 500; color: #8a8a8a; }
+  .gauge {
+    position: relative; width: 286px; height: 286px; margin: 26px auto 12px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: conic-gradient(from 210deg, #e6e6e6 0deg, #e6e6e6 300deg, transparent 300deg);
+  }
+  .gauge::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #fff; }
+  .gauge .mk {
+    position: absolute; z-index: 3; top: 50%; left: 50%; width: 12px; height: 12px; border-radius: 50%;
+    background: #111; border: 3px solid #fff;
+  }
+  .gauge .ct { position: relative; z-index: 4; display: grid; place-items: center; }
+  .gauge .ct small { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; color: #8a8a8a; }
+  .gauge .ct div { display: flex; align-items: flex-start; margin: 7px 0 5px; }
+  .gauge .ct strong { font-size: 74px; font-weight: 400; line-height: 0.92; white-space: nowrap; }
+  /* dígitos de ancho fijo: el número no baila mientras cambia */
+  .fx i { display: inline-block; font-style: normal; text-align: center; }
+  .fx .d { width: 0.56em; }
+  .fx .p { width: 0.25em; }
+  .gauge .ct div span { margin: 4px 0 0 5px; font-size: 16px; color: #8a8a8a; }
+  .gauge .ct em { font-style: normal; font-size: 12.5px; font-weight: 500; color: #8a8a8a; }
+  .phone .msg { display: grid; gap: 3px; min-height: 62px; margin-bottom: 13px; text-align: center; }
+  .phone .msg strong { font-size: 14.5px; font-weight: 500; }
+  .phone .msg span { font-size: 11.5px; color: #8a8a8a; }
+  .phone .tg { display: flex; align-items: center; justify-content: space-between; height: 62px; margin: 0 22px; padding: 9px 12px 9px 17px; border: 1px solid #ececec; border-radius: 14px; }
+  .phone .tg > span { font-size: 12px; font-weight: 500; color: #8a8a8a; }
+  .phone .tg div { display: flex; align-items: center; gap: 12px; }
+  .phone .tg i { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #ececec; border-radius: 10px; font-style: normal; font-size: 18px; }
+  .phone .tg b { min-width: 55px; text-align: center; font-size: 15px; font-weight: 500; }
+  .phone .btn { display: grid; place-items: center; height: 54px; margin: 10px 22px 0; border: 1px solid #111; border-radius: 14px; font-size: 13px; font-weight: 500; }
+  .phone .nav { position: absolute; left: 20px; right: 20px; bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; height: 66px; padding: 6px; border: 1px solid #ececec; border-radius: 18px; font-size: 11px; font-weight: 500; color: #8a8a8a; }
+  .phone .nav span { display: grid; place-items: center; border-radius: 12px; }
+  .phone .nav span:first-child { background: #f5f5f5; color: #111; }
+
+  #s3 .big { left: 850px; font-size: 92px; font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; white-space: nowrap; }
+  #s3 .b1, #s3 .b2 { top: 128px; }
+  #s3 .bcap { left: 854px; top: 372px; font-size: 44px; font-weight: 500; line-height: 1.25; color: #C9D6E6; }
+  .note {
+    left: 850px; width: 960px; display: grid; grid-template-columns: 116px 1fr; gap: 34px; align-items: center;
+    padding: 30px 38px; background: #fff; border-radius: 40px; color: var(--navy);
+    box-shadow: 0 30px 70px rgba(0, 8, 24, 0.45);
+  }
+  .note .ic { width: 116px; height: 116px; border-radius: 30px; display: grid; place-items: center; }
+  .note .ic svg { width: 66px; height: 66px; }
+  .note em { display: block; font-style: normal; font-size: 26px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: #6B7A8F; }
+  .note strong { display: block; margin-top: 2px; font-size: 64px; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; }
+  .note span { display: block; margin-top: 4px; font-size: 36px; font-weight: 500; color: var(--ink); }
+  .n1 { top: 452px; }
+  .n2 { top: 700px; }
+  .ilus { right: 60px; bottom: 34px; font-size: 24px; font-weight: 500; color: #8FA3BD; }
+
+  /* ------------------------------------------------ escena 4: la promesa */
+  #s4 .l { left: 130px; font-size: 158px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+  #s4 .l1 { top: 300px; }
+  #s4 .l2 { top: 500px; }
+  #s4 .ring { right: -260px; top: 80px; width: 920px; height: 920px; border-radius: 50%; border: 6px solid rgba(255,255,255,0.10); }
+  #s4 .ring2 { right: -120px; top: 220px; width: 640px; height: 640px; border-radius: 50%; border: 6px solid rgba(0,182,203,0.22); }
+
+  /* ------------------------------------------------ escena 5: cierre */
+  #s5 .logo { left: 124px; top: 150px; height: 150px; width: auto; }
+  #s5 .h { left: 130px; top: 380px; font-size: 114px; font-weight: 700; line-height: 1.04; letter-spacing: -0.028em; white-space: nowrap; }
+  #s5 .url { left: 134px; top: 690px; font-size: 50px; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+  #s5 .foot { left: 134px; top: 782px; font-size: 32px; font-weight: 500; color: #C9D6E6; white-space: nowrap; }
+  #s5 .foot b { color: #fff; font-weight: 600; }
+  #s5 .qr { left: 1226px; top: 180px; width: 564px; padding: 32px 32px 24px; background: #fff; border-radius: 40px; text-align: center; }
+  #s5 .qr img { display: block; width: 500px; height: 500px; }
+  #s5 .qr b { display: block; margin-top: 14px; font-size: 52px; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+  #s5 .grad { left: 0; right: 0; bottom: 0; height: 20px; background: linear-gradient(90deg, var(--cyan), var(--orange)); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · el problema -->
+  <section class="scene navy" id="s1">
+    <div class="abs q">
+      <span id="q1">¿Otra vez abriendo</span>
+      <span id="q2">el horno para ver</span>
+      <span id="q3" class="o">si ya está?</span>
+    </div>
+    <div class="abs cap" id="cap1">Cada vez que mirás, el horno pierde calor.</div>
+    <svg class="abs heat" id="heat" viewBox="0 0 470 240" fill="none" stroke="#FD5C00" stroke-width="12" stroke-linecap="round">
+      <path d="M120 230c-34-34 34-58 0-92s34-58 0-92"/>
+      <path d="M235 230c-34-34 34-58 0-92s34-58 0-92"/>
+      <path d="M350 230c-34-34 34-58 0-92s34-58 0-92"/>
+    </svg>
+    <div class="abs oven" id="oven">
+      <div class="body"></div>
+      <div class="knobs"><i></i><i></i><i></i></div>
+      <div class="cavity"></div>
+      <div class="doorwrap"><div class="door" id="door"></div></div>
+    </div>
+  </section>
+
+  <!-- 2 · pinchás la sonda, elegís la temperatura -->
+  <section class="scene light" id="s2">
+    <div class="abs step st1" id="st1"><div class="n">1</div><div class="t">Pinchás la sonda.</div></div>
+    <div class="abs step st2" id="st2"><div class="n">2</div><div class="t">Elegís la temperatura.</div></div>
+
+    <div class="abs chip" id="chip">
+      <span class="lab">Objetivo</span>
+      <div class="ctl"><i>−</i><span class="val" id="chipval">63 °C</span><i id="plus">+</i></div>
+    </div>
+
+    <div id="rig">
+      <div class="abs tray"></div>
+      <svg class="abs cable" viewBox="0 0 1920 1080" fill="none"><path id="cablepath" stroke="#001F46" stroke-width="9" stroke-linecap="round" d=""/></svg>
+      <div class="abs module"><i></i><b>TermaLab</b></div>
+      <div class="abs modcap">El módulo queda<br>afuera del horno.</div>
+      <div class="abs probe" id="probe"><div class="rod"></div><div class="grip"></div></div>
+      <div class="abs food"></div>
+    </div>
+  </section>
+
+  <!-- 3 · la app y los dos avisos -->
+  <section class="scene navy" id="s3">
+    <div class="abs phonewrap" id="phonewrap">
+      <div class="phone">
+        <div class="hd"><img src="logo_color.png" alt=""><span><i></i>Módulo online</span></div>
+        <div class="in"><p>Módulo central</p><h1>Tu comida, en el punto justo.</h1></div>
+        <div class="presets"><span>Carne</span><span>Pollo</span><span>Pan</span></div>
+        <div class="gauge">
+          <span class="mk" id="mk"></span>
+          <div class="ct">
+            <small>SONDA INTERNA</small>
+            <div><strong id="temp" class="fx">24.0</strong><span>°C</span></div>
+            <em id="cls">Cocinando</em>
+          </div>
+        </div>
+        <div class="msg"><strong id="m1" class="fx">Faltan 56.0 °C</strong><span id="m2">Te avisamos cuando esté lista.</span><span id="m3" class="fx">Tiempo transcurrido · 00:00</span></div>
+        <div class="tg"><span>Objetivo</span><div><i>−</i><b>80 °C</b><i>+</i></div></div>
+        <div class="btn" id="btn">Detener cocción</div>
+        <div class="nav"><span>Medición</span><span>Cuenta</span></div>
+      </div>
+    </div>
+
+    <div class="abs big b1" id="b1">Seguís la cocción<br><span class="o">desde el celular.</span></div>
+    <div class="abs bcap" id="b1cap">La temperatura se actualiza sola,<br>estés donde estés.</div>
+    <div class="abs big b2" id="b2">Te avisa antes<br><span class="o">y cuando está listo.</span></div>
+
+    <div class="abs note n1" id="n1">
+      <div class="ic" style="background:#00B6CB">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      </div>
+      <div><em>TermaLab Cocina</em><strong>Falta poco</strong><span>Faltan 5 °C para llegar a 80 °C.</span></div>
+    </div>
+    <div class="abs note n2" id="n2">
+      <div class="ic" style="background:#FD5C00">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <div><em>TermaLab Cocina</em><strong>¡Está listo!</strong><span>La sonda marca 80 °C. Objetivo: 80 °C.</span></div>
+    </div>
+    <div class="abs ilus">Animación ilustrativa de la app</div>
+  </section>
+
+  <!-- 4 · la promesa -->
+  <section class="scene navy" id="s4">
+    <div class="abs ring" id="ring"></div>
+    <div class="abs ring2" id="ring2"></div>
+    <div class="abs l l1" id="l1">Sin abrir el horno.</div>
+    <div class="abs l l2 o" id="l2">Desde cualquier lugar.</div>
+  </section>
+
+  <!-- 5 · cierre -->
+  <section class="scene navy" id="s5">
+    <img class="abs logo" id="e1" src="logo_claro.png" alt="TermaLab">
+    <div class="abs h" id="e2">Tu comida,<br><span class="o">en el punto justo.</span></div>
+    <div class="abs url" id="e3">termalab.termalab-cocina.workers.dev</div>
+    <div class="abs foot" id="e4"><b>Oreste Berta · Julián Ledesma</b></div>
+    <div class="abs qr" id="e5"><img src="qr_app.svg" alt="Código QR de la app"><b>Probá la app</b></div>
+    <div class="abs grad"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DURATION = 25;
+  const $ = (id) => document.getElementById(id);
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const prog = (t, start, dur) => clamp01((t - start) / dur);
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  // Envuelve cada dígito en una caja de ancho fijo (ver .fx en los estilos).
+  const fixed = (text) =>
+    text.replace(/[0-9]/g, (ch) => `<i class="d">${ch}</i>`).replace(/[.:](?=<i)/g, (ch) => `<i class="p">${ch}</i>`);
+
+  // Escena visible entre a y b, con fundido de entrada y salida.
+  function scene(el, t, a, b, fade = 0.4, fadeIn = fade) {
+    const o = Math.min(a <= 0 ? 1 : prog(t, a, fadeIn), 1 - prog(t, b - fade, fade));
+    el.style.opacity = o.toFixed(4);
+    el.style.visibility = o > 0 && t >= a - 0.001 ? "visible" : "hidden";
+  }
+
+  // Entrada de un elemento: aparece y se acomoda desde un desplazamiento.
+  function enter(el, t, start, { d = 0.7, dx = 0, dy = 46, s0 = 1, extra = "" } = {}) {
+    const k = easeOut(prog(t, start, d));
+    el.style.opacity = k.toFixed(4);
+    el.style.transform =
+      `translate(${(dx * (1 - k)).toFixed(2)}px, ${(dy * (1 - k)).toFixed(2)}px) scale(${lerp(s0, 1, k).toFixed(4)}) ${extra}`;
+  }
+
+  // Sale hacia arriba (para reemplazar un texto por otro en el mismo lugar).
+  function leave(el, t, start, d = 0.45) {
+    const k = easeInOut(prog(t, start, d));
+    if (k > 0) {
+      el.style.opacity = (1 - k).toFixed(4);
+      el.style.transform = `translate(0px, ${(-40 * k).toFixed(2)}px)`;
+    }
+  }
+
+  // Temperatura de la escena 3 en función del tiempo.
+  const T0 = 24, T_NEAR = 75, T_GOAL = 80;
+  const A = 9.3, B = 12.7, C = 14.9;       // empieza a subir, falta poco, listo
+  function tempAt(t) {
+    if (t <= A) return T0;
+    if (t < B) return lerp(T0, T_NEAR, Math.pow(prog(t, A, B - A), 0.85));
+    if (t < C) return lerp(T_NEAR, T_GOAL, prog(t, B, C - B));
+    return T_GOAL;
+  }
+
+  function render(t) {
+    /* ---------------- 1 · 0,0 – 4,5 */
+    scene($("s1"), t, 0, 4.5);
+    enter($("q1"), t, 0.25);
+    enter($("q2"), t, 0.55);
+    enter($("q3"), t, 0.95);
+    enter($("oven"), t, 0.15, { dy: 0, s0: 0.92, d: 0.8 });
+    // la puerta se abre, queda abierta y vuelve a cerrarse
+    const open = easeInOut(prog(t, 1.7, 0.7)) - easeInOut(prog(t, 3.5, 0.6));
+    $("door").style.transform = `rotateX(${(-74 * open).toFixed(2)}deg)`;
+    // el calor sube mientras la puerta está abierta
+    const heat = $("heat");
+    const hk = prog(t, 2.0, 1.7);
+    heat.style.opacity = (Math.min(prog(t, 2.0, 0.35), 1 - prog(t, 3.3, 0.5)) * open).toFixed(4);
+    heat.style.transform = `translateY(${(40 - 70 * hk).toFixed(2)}px)`;
+    enter($("cap1"), t, 2.3, { dy: 24 });
+
+    /* ---------------- 2 · 4,5 – 8,9 */
+    scene($("s2"), t, 4.5, 8.9);
+    enter($("st1"), t, 4.75);
+    enter($("st2"), t, 6.35);
+    enter($("rig"), t, 4.7, { dy: 30 });
+    // la sonda entra en la comida siguiendo su propio eje (−32°)
+    const pk = easeOut(prog(t, 5.15, 0.9));
+    const off = 250 * (1 - pk);
+    const ang = -32 * Math.PI / 180;
+    const px = Math.cos(ang) * off, py = Math.sin(ang) * off;
+    $("probe").style.transform = `translate(${px.toFixed(2)}px, ${py.toFixed(2)}px) rotate(-32deg)`;
+    // cable: desde el mango de la sonda hasta el módulo
+    const hx = 1345 + px + Math.cos(ang) * 420, hy = 690 + py + Math.sin(ang) * 420;
+    $("cablepath").setAttribute(
+      "d",
+      `M${hx.toFixed(1)} ${hy.toFixed(1)} C ${(hx + 150).toFixed(1)} ${(hy - 95).toFixed(1)}, 1790 ${(hy - 20).toFixed(1)}, 1790 668`,
+    );
+    // selector de objetivo: aparece y sube de 63 a 80
+    enter($("chip"), t, 6.45, { dy: -34 });
+    const target = Math.round(lerp(63, 80, easeInOut(prog(t, 6.95, 1.05))));
+    $("chipval").textContent = `${target} °C`;
+    const tapping = t > 6.95 && t < 8.0;
+    $("plus").style.background = tapping ? "#001F46" : "transparent";
+    $("plus").style.color = tapping ? "#fff" : "#001F46";
+    $("plus").style.borderColor = tapping ? "#001F46" : "#DCE3E8";
+
+    /* ---------------- 3 · 8,9 – 17,3 */
+    scene($("s3"), t, 8.9, 17.3);
+    const temp = tempAt(t);
+    const reached = t >= C;
+    // pequeño temblor del celular cuando llega al objetivo
+    const sk = prog(t, C, 0.6);
+    const shake = sk > 0 && sk < 1 ? Math.sin(sk * Math.PI * 6) * 9 * (1 - sk) : 0;
+    enter($("phonewrap"), t, 8.95, { dy: 90, d: 0.9, extra: `translateX(${shake.toFixed(2)}px)` });
+    $("temp").innerHTML = fixed(temp.toFixed(1));
+    const angle = -150 + (Math.min(Math.max(temp, 0), 110) / 110) * 300;
+    $("mk").style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(2)}deg) translateY(-141.5px)`;
+    $("cls").textContent = reached ? "Está listo" : "Cocinando";
+    $("cls").style.color = reached ? "#111" : "#8a8a8a";
+    $("m1").innerHTML = reached ? "¡Llegó al objetivo!" : fixed(`Faltan ${(T_GOAL - temp).toFixed(1)} °C`);
+    $("m2").textContent = reached ? "Podés retirar la preparación." : "Te avisamos cuando esté lista.";
+    // el reloj de la app avanza acelerado: es un resumen de la cocción
+    const secs = Math.round(lerp(0, 38 * 60, prog(t, A, C - A)));
+    $("m3").innerHTML = fixed(
+      `Tiempo transcurrido · ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`,
+    );
+    $("btn").textContent = reached ? "Terminar cocción" : "Detener cocción";
+
+    enter($("b1"), t, 9.3, { dx: 60, dy: 0 });
+    leave($("b1"), t, 12.2);
+    enter($("b1cap"), t, 9.7, { dx: 60, dy: 0 });
+    leave($("b1cap"), t, 12.2);
+    enter($("b2"), t, 12.6, { dx: 60, dy: 0 });
+    enter($("n1"), t, B, { dx: 120, dy: 0, d: 0.6 });
+    enter($("n2"), t, C, { dx: 120, dy: 0, d: 0.6 });
+
+    /* ---------------- 4 · 17,3 – 20,3 */
+    scene($("s4"), t, 17.3, 20.3);
+    enter($("l1"), t, 17.5, { dy: 60 });
+    enter($("l2"), t, 18.2, { dy: 60 });
+    const rk = prog(t, 17.3, 3.0);
+    $("ring").style.transform = `scale(${lerp(0.94, 1.04, rk).toFixed(4)})`;
+    $("ring2").style.transform = `scale(${lerp(1.06, 0.96, rk).toFixed(4)})`;
+
+    /* ---------------- 5 · 20,3 – 25,0 (queda fijo desde 21,9) */
+    scene($("s5"), t, 20.3, DURATION + 1);
+    enter($("e1"), t, 20.45, { dy: 30 });
+    enter($("e2"), t, 20.7, { dy: 40 });
+    enter($("e3"), t, 21.05, { dy: 30 });
+    enter($("e4"), t, 21.2, { dy: 30 });
+    enter($("e5"), t, 20.9, { dy: 0, s0: 0.9, d: 0.8 });
+  }
+
+  window.DURATION = DURATION;
+  window.render = render;
+
+  const capture = new URLSearchParams(location.search).has("captura");
+  if (capture) {
+    render(0);
+  } else {
+    // Vista previa: ajusta el tamaño a la ventana y reproduce en bucle.
+    const fit = () => {
+      const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+      const st = document.getElementById("stage");
+      st.style.transform = `scale(${k})`;
+      st.style.left = `${(innerWidth - 1920 * k) / 2}px`;
+      st.style.top = `${(innerHeight - 1080 * k) / 2}px`;
+    };
+    fit();
+    addEventListener("resize", fit);
+    const t0 = performance.now();
+    const loop = (now) => {
+      render(((now - t0) / 1000) % (DURATION + 1.5));
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
