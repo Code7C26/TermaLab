@@ -1,0 +1,107 @@
+1
+00:00:01,400 --> 00:00:05,170
+¡Hola! Somos Oreste y Julián, y esto es TermaLab Cocina,
+
+2
+00:00:05,170 --> 00:00:07,740
+un termómetro conectado para tu horno.
+
+3
+00:00:08,140 --> 00:00:12,570
+La sonda va en la comida y el módulo queda afuera del horno,
+
+4
+00:00:12,570 --> 00:00:16,160
+y el celular te avisa cuando está lista.
+
+5
+00:00:16,560 --> 00:00:19,970
+Primero, escaneá el código QR para abrir la app.
+
+6
+00:00:19,970 --> 00:00:21,950
+No hace falta ninguna tienda.
+
+7
+00:00:21,950 --> 00:00:25,860
+En iPhone, tocá Compartir y después Agregar a inicio.
+
+8
+00:00:26,260 --> 00:00:29,680
+Después, andá a “Account”, escribí el código de tu módulo
+
+9
+00:00:29,680 --> 00:00:31,820
+y tocá “Pair”.
+
+10
+00:00:31,820 --> 00:00:36,070
+Cuando dice “Module online”, ya está conectado.
+
+11
+00:00:36,470 --> 00:00:39,260
+Luego, en “Alerts on this phone”, tocá “Turn on”
+
+12
+00:00:39,260 --> 00:00:41,400
+y permití las notificaciones.
+
+13
+00:00:41,400 --> 00:00:44,330
+Te llegan los avisos aunque la app esté cerrada.
+
+14
+00:00:44,730 --> 00:00:48,240
+Ahora andá a “Measure”. Elegí un tipo de comida, como pollo,
+
+15
+00:00:48,240 --> 00:00:53,110
+o poné tu propio objetivo. Después tocá “Start cooking”.
+
+16
+00:00:53,510 --> 00:00:56,160
+Ves la temperatura, cuántos grados faltan
+
+17
+00:00:56,160 --> 00:00:58,800
+y cuántos minutos, más o menos.
+
+18
+00:00:58,800 --> 00:01:02,620
+Cinco grados antes del objetivo, te llega un primer aviso.
+
+19
+00:01:03,020 --> 00:01:05,680
+Cuando la comida está lista, el módulo suena
+
+20
+00:01:05,680 --> 00:01:08,400
+y te llega una notificación al celular.
+
+21
+00:01:08,400 --> 00:01:11,860
+Apretá el botón del módulo para apagar el sonido.
+
+22
+00:01:12,260 --> 00:01:13,840
+Tocá “Finish cooking” cuando termines.
+
+23
+00:01:13,840 --> 00:01:18,410
+Y si se corta el Wi-Fi, el módulo suena igual a tiempo.
+
+24
+00:01:18,810 --> 00:01:21,140
+¿Todavía no tenés el módulo?
+
+25
+00:01:21,140 --> 00:01:23,750
+Probá ahora el modo demostración.
+
+26
+00:01:24,150 --> 00:01:25,570
+No abras el horno.
+
+27
+00:01:25,570 --> 00:01:27,360
+¡Abrí TermaLab!

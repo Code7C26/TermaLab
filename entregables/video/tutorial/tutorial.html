@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video tutorial TermaLab Kitchen</title>
+<!--
+  Video tutorial en inglés con subtítulos en español (1920 × 1080).
+  Todo sale de render(t): el mismo t da siempre el mismo cuadro.
+  - linea_de_tiempo.js (lo arma armar_video.py) dice cuándo habla cada uno y cuándo
+    cambia cada subtítulo, palabra por palabra.
+  - Las capturas de capturas/ son la app publicada en inglés (capturar_app.cjs).
+  - Abrir este archivo en Chrome lo reproduce sin sonido para revisarlo;
+    grabar_video.cjs lo graba cuadro a cuadro y le pone el audio.
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  :root {
+    --navy: #001F46;
+    --navy2: #0B2F5C;
+    --cyan: #00B6CB;
+    --orange: #FD5C00;
+    --soft: #C9D6E6;
+    --light: #F7F8F8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "DM Sans", "Apple Color Emoji", sans-serif; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+    overflow: hidden; background: var(--navy); color: #fff; transform-origin: 0 0;
+  }
+  .abs { position: absolute; }
+  .hide { opacity: 0; }
+  .o { color: var(--orange); }
+  .grad { left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(90deg, var(--cyan), var(--orange)); }
+
+  /* ---------------------------------------------------------------- textos de cada paso */
+  .step { position: absolute; left: 130px; top: 0; width: 1120px; height: 1080px; }
+  .kicker { position: absolute; left: 0; top: 168px; font-size: 30px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
+  .title { position: absolute; left: 0; top: 212px; font-size: 88px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; white-space: nowrap; }
+  .bullets { position: absolute; left: 0; top: 398px; list-style: none; }
+  .bullets li { position: relative; padding-left: 64px; margin-bottom: 30px; font-size: 44px; font-weight: 500; line-height: 1.2; color: #E4ECF5; white-space: nowrap; }
+  .bullets li::before {
+    content: ""; position: absolute; left: 0; top: 9px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--orange);
+  }
+  .bullets li::after {
+    content: ""; position: absolute; left: 11px; top: 17px; width: 13px; height: 8px;
+    border-left: 4px solid #fff; border-bottom: 4px solid #fff; transform: rotate(-45deg);
+  }
+
+  /* ---------------------------------------------------------------- inicio */
+  #introLogo { left: 126px; top: 236px; width: 560px; }
+  #introTitle { left: 130px; top: 470px; font-size: 112px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  #introTag { left: 134px; top: 622px; font-size: 50px; font-weight: 500; line-height: 1.25; color: var(--soft); }
+
+  /* ---------------------------------------------------------------- cómo funciona */
+  #dKicker { left: 130px; top: 168px; }
+  #dTitle { left: 130px; top: 212px; }
+  .ditem { text-align: center; }
+  .dlabel b { display: block; font-size: 44px; font-weight: 700; }
+  .dlabel span { display: block; margin-top: 6px; font-size: 32px; font-weight: 500; color: var(--soft); }
+  #dProbe { left: 120px; top: 430px; width: 440px; }
+  #dProbe .art { position: relative; height: 230px; }
+  .food {
+    position: absolute; left: 40px; top: 70px; width: 290px; height: 140px;
+    border-radius: 50% 50% 44% 44% / 66% 66% 34% 34%; background: #FFB07A;
+  }
+  .food::after { content: ""; position: absolute; left: 44px; top: 22px; width: 110px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.38); transform: rotate(-8deg); }
+  .rod { position: absolute; left: 190px; top: 128px; width: 220px; height: 11px; border-radius: 6px; background: #A9B6C4; }
+  .grip { position: absolute; left: 380px; top: 115px; width: 74px; height: 36px; border-radius: 12px; background: #fff; }
+  #dModule { left: 690px; top: 395px; width: 440px; }
+  .card { background: #fff; border-radius: 30px; box-shadow: 0 24px 60px rgba(0,0,0,0.25); }
+  #dModule .card { width: 400px; height: 270px; margin: 0 auto 22px; display: grid; place-items: center; }
+  #dModule .card img { width: 350px; }
+  #dPhone { left: 1300px; top: 250px; width: 360px; }
+  #dPhone .mini { width: 256px; height: 540px; margin: 0 auto 18px; border-radius: 40px; background: #111; padding: 9px; box-shadow: 0 30px 70px rgba(0,0,0,0.45); }
+  #dPhone .mini img { width: 100%; height: 100%; border-radius: 32px; display: block; }
+  .arrow { width: 120px; height: 40px; }
+
+  /* ---------------------------------------------------------------- celular */
+  #phone {
+    left: 1330px; top: 92px; width: 383px; height: 800px; border-radius: 58px;
+    background: #0D0F12; box-shadow: 0 40px 90px rgba(0,0,0,0.5), inset 0 0 0 2px #2A2F38;
+  }
+  #screen {
+    position: absolute; left: 12px; top: 12px; width: 359px; height: 776px;
+    border-radius: 46px; overflow: hidden; background: #fff;
+  }
+  #screen img.shot { position: absolute; left: 0; top: 0; width: 359px; height: 776.5px; opacity: 0; }
+  .ring {
+    position: absolute; border: 4px solid var(--orange); border-radius: 16px; opacity: 0;
+    box-shadow: 0 0 0 7px rgba(253, 92, 0, 0.22);
+  }
+  .banner {
+    position: absolute; left: 9px; right: 9px; top: 10px; padding: 11px 13px 12px;
+    background: rgba(246, 247, 250, 0.97); border-radius: 20px; color: #111;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); opacity: 0;
+  }
+  .banner .head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #6B7280; text-transform: uppercase; }
+  .banner .head img { width: 22px; height: 22px; border-radius: 6px; background: #fff; }
+  .banner .head span { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .banner strong { display: block; margin-top: 6px; font-size: 15px; font-weight: 700; }
+  .emoji { font-family: "Apple Color Emoji"; font-weight: 400; }
+  .banner p { margin-top: 2px; font-size: 14px; line-height: 1.3; color: #222; }
+  #dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.38); opacity: 0; }
+  #dialog {
+    position: absolute; left: 44px; width: 271px; top: 300px; border-radius: 16px; overflow: hidden;
+    background: rgba(242, 242, 247, 0.98); color: #000; text-align: center; opacity: 0;
+  }
+  #dialog .txt { padding: 18px 16px 14px; }
+  #dialog .txt b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+  #dialog .txt p { margin-top: 6px; font-size: 12.5px; line-height: 1.3; color: #333; }
+  #dialog .btns { display: flex; border-top: 1px solid #C6C6C8; }
+  #dialog .btns span { flex: 1; padding: 12px 0; font-size: 16px; color: #007AFF; }
+  #dialog .btns span + span { border-left: 1px solid #C6C6C8; font-weight: 600; }
+  #lock {
+    position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(circle at 30% 20%, #1F4C86 0%, var(--navy2) 45%, var(--navy) 100%);
+  }
+  #lock .time { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font-size: 78px; font-weight: 500; letter-spacing: -0.02em; color: #fff; }
+  #lock .date { position: absolute; left: 0; right: 0; top: 54px; text-align: center; font-size: 17px; font-weight: 500; color: rgba(255,255,255,0.85); }
+  #lock .banner { top: 220px; }
+
+  /* ---------------------------------------------------------------- módulo y QR */
+  #mod { left: 130px; top: 652px; width: 380px; height: 250px; opacity: 0; }
+  #mod .card { position: absolute; inset: 0; display: grid; place-items: center; }
+  #mod .card img { width: 330px; }
+  #mod .waves { position: absolute; left: 392px; top: 40px; width: 150px; height: 170px; }
+  #mod .press { position: absolute; width: 56px; height: 56px; left: 175px; top: 30px; border-radius: 50%; border: 5px solid var(--orange); opacity: 0; }
+  #mod .nowifi { position: absolute; left: 400px; top: 70px; width: 110px; height: 110px; opacity: 0; }
+  #qr { left: 130px; top: 640px; width: 232px; padding: 18px 18px 14px; text-align: center; opacity: 0; }
+  #qr img { width: 196px; height: 196px; display: block; }
+  #qr b { display: block; margin-top: 8px; font-size: 26px; font-weight: 700; color: var(--navy); }
+  #url { left: 400px; top: 760px; font-size: 38px; font-weight: 600; color: var(--cyan); opacity: 0; white-space: nowrap; }
+
+  /* ---------------------------------------------------------------- cierre */
+  #outLogo { left: 126px; top: 250px; width: 470px; }
+  #out1 { left: 130px; top: 450px; font-size: 118px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  #out2 { left: 130px; top: 590px; font-size: 118px; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; color: var(--orange); }
+  #outUrl { left: 134px; top: 790px; font-size: 42px; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+  #outQr { left: 1420px; top: 360px; width: 340px; padding: 26px 26px 18px; text-align: center; }
+  #outQr img { width: 288px; height: 288px; display: block; }
+  #outQr b { display: block; margin-top: 10px; font-size: 34px; font-weight: 700; color: var(--navy); }
+
+  /* ---------------------------------------------------------------- subtítulos */
+  #subs { position: absolute; left: 0; right: 0; bottom: 44px; text-align: center; opacity: 0; }
+  #subs span {
+    display: inline-block; max-width: 1640px; padding: 12px 32px 14px; border-radius: 16px;
+    background: rgba(0, 8, 24, 0.8); font-size: 46px; font-weight: 500; line-height: 1.25; color: #fff;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- inicio -->
+  <section id="intro">
+    <img class="abs hide" id="introLogo" src="../fuente/logo_claro.png" alt="TermaLab">
+    <div class="abs hide" id="introTitle">TermaLab <span class="o">Kitchen</span></div>
+    <div class="abs hide" id="introTag">A connected thermometer<br>for your oven</div>
+  </section>
+
+  <!-- cómo funciona -->
+  <section id="diagram">
+    <div class="abs kicker hide" id="dKicker">How it works</div>
+    <div class="abs title hide" id="dTitle">From the oven to your phone</div>
+    <div class="abs ditem hide" id="dProbe">
+      <div class="art"><div class="food"></div><div class="rod"></div><div class="grip"></div></div>
+      <div class="dlabel"><b>Probe</b><span>In the food</span></div>
+    </div>
+    <svg class="abs arrow hide" id="dArrow1" style="left:560px;top:520px" viewBox="0 0 120 40"><path d="M6 20h96" stroke="#00B6CB" stroke-width="7" stroke-linecap="round"/><path d="M88 6l18 14-18 14" fill="none" stroke="#00B6CB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs ditem hide" id="dModule">
+      <div class="card"><img src="modulo_carcasa.png" alt=""></div>
+      <div class="dlabel"><b>Module</b><span>Outside the oven</span></div>
+    </div>
+    <svg class="abs arrow hide" id="dArrow2" style="left:1160px;top:520px" viewBox="0 0 120 40"><path d="M6 20h96" stroke="#00B6CB" stroke-width="7" stroke-linecap="round"/><path d="M88 6l18 14-18 14" fill="none" stroke="#00B6CB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs ditem hide" id="dPhone">
+      <div class="mini"><img src="capturas/01_medir_listo.png" alt=""></div>
+      <div class="dlabel"><b>Phone</b><span>Tells you when it's ready</span></div>
+    </div>
+  </section>
+
+  <div id="steps"></div>
+
+  <div class="abs card" id="qr"><img src="../fuente/qr_app.svg" alt="QR"><b>Try the app</b></div>
+  <div class="abs" id="url">termalab.termalab-cocina.workers.dev</div>
+
+  <div class="abs" id="mod">
+    <div class="card"><img src="modulo_carcasa.png" alt=""></div>
+    <div class="press"></div>
+    <svg class="waves" viewBox="0 0 150 170">
+      <path class="w w1" d="M20 55 Q45 85 20 115" fill="none" stroke="#FD5C00" stroke-width="9" stroke-linecap="round"/>
+      <path class="w w2" d="M50 30 Q95 85 50 140" fill="none" stroke="#FD5C00" stroke-width="9" stroke-linecap="round"/>
+      <path class="w w3" d="M80 5 Q145 85 80 165" fill="none" stroke="#FD5C00" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <svg class="nowifi" viewBox="0 0 110 110">
+      <path d="M12 44a62 62 0 0 1 86 0" fill="none" stroke="#C9D6E6" stroke-width="9" stroke-linecap="round"/>
+      <path d="M28 62a38 38 0 0 1 54 0" fill="none" stroke="#C9D6E6" stroke-width="9" stroke-linecap="round"/>
+      <path d="M44 80a14 14 0 0 1 22 0" fill="none" stroke="#C9D6E6" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="55" cy="94" r="6" fill="#C9D6E6"/>
+      <path d="M16 16l78 84" stroke="#FD5C00" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="abs" id="phone">
+    <div id="screen">
+      <img class="shot" data-shot="01_medir_listo" src="capturas/01_medir_listo.png" alt="">
+      <img class="shot" data-shot="02_cuenta_vinculada" src="capturas/02_cuenta_vinculada.png" alt="">
+      <img class="shot" data-shot="03_cocinando" src="capturas/03_cocinando.png" alt="">
+      <img class="shot" data-shot="04_falta_poco" src="capturas/04_falta_poco.png" alt="">
+      <img class="shot" data-shot="05_listo" src="capturas/05_listo.png" alt="">
+      <img class="shot" data-shot="06_sin_conexion" src="capturas/06_sin_conexion.png" alt="">
+      <img class="shot" data-shot="07_cuenta_codigo" src="capturas/07_cuenta_codigo.png" alt="">
+      <img class="shot" data-shot="08_iphone_instalar" src="capturas/08_iphone_instalar.png" alt="">
+      <img class="shot" data-shot="09_demo_inicio" src="capturas/09_demo_inicio.png" alt="">
+      <img class="shot" data-shot="10_demo_andando" src="capturas/10_demo_andando.png" alt="">
+      <div class="ring" id="ring"></div>
+      <div id="dim"></div>
+      <div id="dialog">
+        <div class="txt"><b>“TermaLab” Would Like to Send You Notifications</b><p>Notifications may include alerts, sounds and icon badges.</p></div>
+        <div class="btns"><span>Don't Allow</span><span id="allowBtn">Allow</span></div>
+      </div>
+      <div id="lock">
+        <div class="time">9:41</div>
+        <div class="banner" id="lockBanner">
+          <div class="head"><img src="../../banners/fuente/termalab-isotipo.svg" alt="">TermaLab<span>now</span></div>
+          <strong>Almost there <span class="emoji">⏳</span></strong>
+          <p>The probe reads 69.6 °C: 4.4 °C to go (target 74 °C). About 1 min at this rate.</p>
+        </div>
+      </div>
+      <div class="banner" id="nearBanner">
+        <div class="head"><img src="../../banners/fuente/termalab-isotipo.svg" alt="">TermaLab<span>now</span></div>
+        <strong>Almost there <span class="emoji">⏳</span></strong>
+        <p>The probe reads 69.6 °C: 4.4 °C to go (target 74 °C). About 1 min at this rate.</p>
+      </div>
+      <div class="banner" id="readyBanner">
+        <div class="head"><img src="../../banners/fuente/termalab-isotipo.svg" alt="">TermaLab<span>now</span></div>
+        <strong>It's ready! <span class="emoji">🍽️</span></strong>
+        <p>The probe reads 74.2 °C (target 74 °C).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- cierre -->
+  <section id="outro">
+    <img class="abs hide" id="outLogo" src="../fuente/logo_claro.png" alt="TermaLab">
+    <div class="abs hide" id="out1">Don't open the oven.</div>
+    <div class="abs hide" id="out2">Open TermaLab.</div>
+    <div class="abs hide" id="outUrl">termalab.termalab-cocina.workers.dev</div>
+    <div class="abs card hide" id="outQr"><img src="../fuente/qr_app.svg" alt="QR"><b>Try the app</b></div>
+  </section>
+
+  <div id="subs"><span></span></div>
+  <div class="abs grad"></div>
+</div>
+
+<script src="linea_de_tiempo.js"></script>
+<script>
+(() => {
+  const TL = window.TL;
+  const L = TL.lines;
+  const N = L.length;
+  const K = 359 / 390; // escala de la captura dentro del celular
+  const $ = (id) => document.getElementById(id);
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+
+  // Ventana de cada frase: empieza un poco antes de que hable y termina cuando arranca la siguiente.
+  const winStart = (n) => (n === 1 ? 0 : L[n - 1].start - 0.3);
+  const winEnd = (n) => (n === N ? TL.duration + 1 : L[n].start - 0.3);
+  const cue = (n, spec) => {
+    if (spec === "S") return winStart(n);
+    if (spec === "E") return winEnd(n);
+    const [key, plus] = spec.split("+");
+    return L[n - 1].cues[key] + (plus ? Number(plus) : 0);
+  };
+  // Opacidad: entra en [a, a+d] y sale en [b-d, b].
+  const fade = (t, a, b, d = 0.3) => Math.min(ease((t - a) / d), ease((b - t) / d));
+
+  // ------------------------------------------------------------ qué pasa en cada frase
+  const SC = {
+    1: { phone: true, shots: [["01_medir_listo", "S"]] },
+    2: { phone: false },
+    3: {
+      phone: true, step: ["Step 1", "Install the app"],
+      bullets: [["Scan the QR code", "qr"], ["No app store needed", "store"], ["iPhone: Share → Add to Home Screen", "iphone"]],
+      shots: [["09_demo_inicio", "S"], ["08_iphone_instalar", "iphone"]],
+      rings: [["installHint", "08_iphone_instalar", "iphone+0.3", "E"]],
+      qr: ["qr+0.3", "E"],
+    },
+    4: {
+      phone: true, step: ["Step 2", "Pair your module"],
+      bullets: [["Go to Account", "account"], ["Type your module code", "code"], ["Tap Pair", "pair"], ["“Module online” = connected", "online"]],
+      shots: [["07_cuenta_codigo", "S"], ["01_medir_listo", "online"]],
+      rings: [["navAccount", "07_cuenta_codigo", "account", "code"], ["codeInput", "07_cuenta_codigo", "code", "pair"],
+              ["pairButton", "07_cuenta_codigo", "pair", "online"], ["badge", "01_medir_listo", "online+0.2", "E"]],
+    },
+    5: {
+      phone: true, step: ["Step 3", "Turn on alerts"],
+      bullets: [["Alerts on this phone → Turn on", "button"], ["Allow notifications", "allow"], ["Alerts even with the app closed", "closed"]],
+      shots: [["02_cuenta_vinculada", "S"]],
+      rings: [["pushRow", "02_cuenta_vinculada", "row", "button"], ["pushButton", "02_cuenta_vinculada", "button", "allow"]],
+      dialog: ["allow", "closed"], lock: ["closed", "E"],
+    },
+    6: {
+      phone: true, step: ["Step 4", "Pick a target"],
+      bullets: [["Go to Measure", "measure"], ["Pick a food: Beef, Chicken or Bread", "food"], ["Or set your own with − and +", "target"], ["Tap Start cooking", "start"]],
+      shots: [["01_medir_listo", "S"]],
+      rings: [["navMeasure", "01_medir_listo", "measure", "food"], ["chicken", "01_medir_listo", "food", "target"],
+              ["target", "01_medir_listo", "target", "start"], ["primary", "01_medir_listo", "start", "E"]],
+    },
+    7: {
+      phone: true, step: ["Step 5", "Follow the cooking"],
+      bullets: [["Live temperature", "temp"], ["Degrees to go", "left"], ["Minutes left at this rate", "minutes"], ["First alert 5 °C before the target", "near"]],
+      shots: [["03_cocinando", "S"], ["04_falta_poco", "near"]],
+      rings: [["gauge", "03_cocinando", "temp", "left"], ["message", "03_cocinando", "left", "near"]],
+      banners: [["nearBanner", "banner", "E"]],
+    },
+    8: {
+      phone: true, step: ["Step 6", "It's ready!"],
+      bullets: [["The module beeps", "beep"], ["Your phone gets a notification", "banner"], ["Press the button to stop the beeping", "press"]],
+      shots: [["05_listo", "S"]],
+      banners: [["readyBanner", "banner", "E"]],
+      mod: { show: ["beep", "E"], waves: ["beep", "quiet+0.5"], press: ["press", "quiet+0.5"] },
+    },
+    9: {
+      phone: true, step: ["Step 7", "Finish"],
+      bullets: [["Tap Finish cooking", "finish"], ["No Wi-Fi? The module still beeps", "wifi"]],
+      shots: [["05_listo", "S"], ["06_sin_conexion", "wifi"]],
+      rings: [["primary", "05_listo", "finish", "wifi"]],
+      mod: { show: ["wifi", "E"], waves: ["beep", "E"], wifi: ["wifi", "E"] },
+    },
+    10: {
+      phone: true, step: ["No module yet?", "Try the demo"],
+      bullets: [["Demo mode: no module needed", "demo"], ["Scan the QR and try it now", "demo+0.9"]],
+      shots: [["09_demo_inicio", "S"], ["10_demo_andando", "demo"]],
+      qr: ["nomodule+0.4", "E"], url: ["demo+0.9", "E"],
+    },
+    11: { phone: false, outro: true },
+  };
+
+  // ------------------------------------------------------------ armar los pasos
+  const stepsEl = $("steps");
+  for (let n = 1; n <= N; n++) {
+    const sc = SC[n];
+    if (!sc.step) continue;
+    const el = document.createElement("div");
+    el.className = "step";
+    el.style.opacity = 0;
+    el.innerHTML =
+      `<div class="kicker">${sc.step[0]}</div><div class="title">${sc.step[1]}</div>` +
+      `<ul class="bullets">${sc.bullets.map((b) => `<li>${b[0]}</li>`).join("")}</ul>`;
+    stepsEl.appendChild(el);
+    sc.el = el;
+    sc.lis = [...el.querySelectorAll("li")];
+  }
+  const shots = {};
+  document.querySelectorAll("img.shot").forEach((img) => (shots[img.dataset.shot] = img));
+
+  // Secuencia de capturas del celular, para fundir una con otra.
+  const shotSeq = [];
+  for (let n = 1; n <= N; n++) for (const [name, spec] of SC[n].shots || []) shotSeq.push([cue(n, spec), name]);
+  shotSeq.sort((a, b) => a[0] - b[0]);
+
+  const phoneSpans = [[0, winEnd(1)], [winStart(3), winEnd(10)]];
+
+  function lineAt(t) {
+    for (let n = N; n >= 1; n--) if (t >= winStart(n)) return n;
+    return 1;
+  }
+
+  function render(t) {
+    const n = lineAt(t);
+
+    // inicio
+    $("introLogo").style.opacity = Math.min(ease(t / 0.8), fade(t, -1, winEnd(1)));
+    $("introLogo").style.transform = `translateY(${(1 - ease(t / 0.8)) * 30}px)`;
+    const ti = cue(1, "title") - 0.15;
+    $("introTitle").style.opacity = fade(t, ti, winEnd(1), 0.4);
+    $("introTitle").style.transform = `translateY(${(1 - ease((t - ti) / 0.4)) * 30}px)`;
+    const tg = cue(1, "tagline") - 0.1;
+    $("introTag").style.opacity = fade(t, tg, winEnd(1), 0.4);
+    $("introTag").style.transform = `translateY(${(1 - ease((t - tg) / 0.4)) * 24}px)`;
+
+    // cómo funciona
+    const d0 = winStart(2), d1 = winEnd(2);
+    $("dKicker").style.opacity = fade(t, d0, d1);
+    $("dTitle").style.opacity = fade(t, d0, d1);
+    const pop = (id, at) => {
+      const e = $(id);
+      e.style.opacity = fade(t, at, d1, 0.35);
+      e.style.transform = `translateY(${(1 - ease((t - at) / 0.35)) * 26}px)`;
+    };
+    pop("dProbe", cue(2, "probe") - 0.1);
+    pop("dArrow1", cue(2, "module") - 0.3);
+    pop("dModule", cue(2, "module") - 0.1);
+    pop("dArrow2", cue(2, "phone") - 0.3);
+    pop("dPhone", cue(2, "phone") - 0.1);
+
+    // pasos
+    for (let m = 1; m <= N; m++) {
+      const sc = SC[m];
+      if (!sc.el) continue;
+      const a = winStart(m), b = winEnd(m);
+      sc.el.style.opacity = t > a - 0.01 && t < b ? fade(t, a, b) : 0;
+      if (t < a - 0.01 || t > b) continue;
+      sc.bullets.forEach((bullet, i) => {
+        const at = cue(m, bullet[1]) - 0.15;
+        const li = sc.lis[i];
+        li.style.opacity = ease((t - at) / 0.35);
+        li.style.transform = `translateX(${(1 - ease((t - at) / 0.35)) * -24}px)`;
+      });
+    }
+
+    // celular
+    let phoneOpacity = 0;
+    for (const [a, b] of phoneSpans) phoneOpacity = Math.max(phoneOpacity, fade(t, a, b, 0.4));
+    const slide = n === 1 ? (1 - ease((t - 0.2) / 0.9)) * 90 : 0;
+    $("phone").style.opacity = n === 1 ? Math.min(ease((t - 0.2) / 0.6), phoneOpacity) : phoneOpacity;
+    $("phone").style.transform = `translateX(${slide}px)`;
+    let current = 0;
+    for (let i = 0; i < shotSeq.length; i++) if (t >= shotSeq[i][0]) current = i;
+    for (const img of Object.values(shots)) img.style.opacity = 0;
+    const [tc, nameC] = shotSeq[current];
+    if (current > 0 && t - tc < 0.3) shots[shotSeq[current - 1][1]].style.opacity = 1;
+    shots[nameC].style.opacity = current > 0 ? ease((t - tc) / 0.3) : 1;
+
+    // resaltado
+    const ring = $("ring");
+    ring.style.opacity = 0;
+    for (const [box, shot, from, to] of SC[n].rings || []) {
+      const a = cue(n, from) - 0.1, b = cue(n, to) - 0.05;
+      if (t < a || t > b) continue;
+      const r = TL.boxes[shot][box];
+      const pad = 7;
+      const pulse = 1 + 0.025 * Math.sin((t - a) * 6);
+      const grow = 1 + (1 - ease((t - a) / 0.3)) * 0.18;
+      ring.style.left = `${r.x * K - pad}px`;
+      ring.style.top = `${r.y * K - pad}px`;
+      ring.style.width = `${r.w * K + pad * 2}px`;
+      ring.style.height = `${r.h * K + pad * 2}px`;
+      ring.style.transform = `scale(${grow * pulse})`;
+      ring.style.opacity = fade(t, a, b, 0.2);
+    }
+
+    // permiso de notificaciones y pantalla bloqueada (frase 5)
+    const dlg = SC[5].dialog, lk = SC[5].lock;
+    const dA = cue(5, dlg[0]) - 0.1, dB = cue(5, dlg[1]) - 0.1;
+    const dOp = n === 5 ? fade(t, dA, dB, 0.25) : 0;
+    $("dim").style.opacity = dOp;
+    $("dialog").style.opacity = dOp;
+    $("dialog").style.transform = `scale(${1.08 - 0.08 * ease((t - dA) / 0.25)})`;
+    const allowPress = n === 5 && t > dA + 1.2 && t < dB;
+    $("allowBtn").style.background = allowPress ? "rgba(0,122,255,0.12)" : "transparent";
+    const lA = cue(5, lk[0]) - 0.15;
+    const lockOp = n === 5 ? fade(t, lA, winEnd(5), 0.35) : 0;
+    $("lock").style.opacity = lockOp;
+    const lb = lA + 0.5;
+    $("lockBanner").style.opacity = n === 5 ? ease((t - lb) / 0.35) : 0;
+    $("lockBanner").style.transform = `translateY(${(1 - ease((t - lb) / 0.35)) * -40}px)`;
+
+    // notificaciones arriba de la app
+    for (const id of ["nearBanner", "readyBanner"]) $(id).style.opacity = 0;
+    for (const [id, from, to] of SC[n].banners || []) {
+      const a = cue(n, from) - 0.1, b = cue(n, to);
+      if (t < a || t > b) continue;
+      $(id).style.opacity = fade(t, a, b, 0.3);
+      $(id).style.transform = `translateY(${(1 - ease((t - a) / 0.35)) * -90}px)`;
+    }
+
+    // módulo sonando
+    const mod = SC[n].mod;
+    const modEl = $("mod");
+    modEl.style.opacity = 0;
+    if (mod) {
+      const a = cue(n, mod.show[0]) - 0.15, b = cue(n, mod.show[1]);
+      modEl.style.opacity = fade(t, a, b, 0.35);
+      modEl.style.transform = `translateY(${(1 - ease((t - a) / 0.35)) * 24}px)`;
+      const wa = cue(n, mod.waves[0]), wb = cue(n, mod.waves[1]);
+      const ringing = t >= wa && t <= wb;
+      modEl.querySelectorAll(".w").forEach((w, i) => {
+        const phase = ((t - wa) * 2.2 - i * 0.22) % 1;
+        w.style.opacity = ringing ? Math.max(0.15, 1 - Math.abs(phase - 0.5) * 2) : 0;
+      });
+      const press = modEl.querySelector(".press");
+      if (mod.press) {
+        const pa = cue(n, mod.press[0]), pb = cue(n, mod.press[1]);
+        press.style.opacity = t >= pa && t <= pb ? fade(t, pa, pb, 0.2) : 0;
+        press.style.transform = `scale(${1 + 0.12 * Math.sin((t - pa) * 7)})`;
+      } else press.style.opacity = 0;
+      const nowifi = modEl.querySelector(".nowifi");
+      nowifi.style.opacity = mod.wifi ? fade(t, cue(n, mod.wifi[0]), cue(n, mod.wifi[1]), 0.3) : 0;
+      if (mod.wifi) modEl.querySelector(".waves").style.left = "520px";
+      else modEl.querySelector(".waves").style.left = "392px";
+    }
+
+    // QR y dirección
+    const qrEl = $("qr"), urlEl = $("url");
+    qrEl.style.opacity = 0;
+    urlEl.style.opacity = 0;
+    if (SC[n].qr) {
+      const a = cue(n, SC[n].qr[0]), b = cue(n, SC[n].qr[1]);
+      qrEl.style.opacity = fade(t, a, b, 0.35);
+      qrEl.style.top = n === 10 ? "560px" : "640px";
+    }
+    if (SC[n].url) {
+      const a = cue(n, SC[n].url[0]), b = cue(n, SC[n].url[1]);
+      urlEl.style.opacity = fade(t, a, b, 0.35);
+      urlEl.style.top = "700px";
+    }
+
+    // cierre
+    const o0 = winStart(11), o1 = TL.duration + 1;
+    const show = (id, at, dy = 30) => {
+      $(id).style.opacity = fade(t, at, o1, 0.4);
+      $(id).style.transform = `translateY(${(1 - ease((t - at) / 0.4)) * dy}px)`;
+    };
+    show("outLogo", o0);
+    show("out1", cue(11, "dont") - 0.1);
+    show("out2", cue(11, "open") - 0.1);
+    show("outUrl", cue(11, "open") + 0.5, 20);
+    show("outQr", o0 + 0.2, 20);
+
+    // subtítulos
+    const subs = $("subs");
+    subs.style.opacity = 0;
+    for (const line of L) {
+      for (const card of line.cards) {
+        if (t >= card.start && t < card.end) {
+          subs.firstElementChild.textContent = card.text;
+          subs.style.opacity = Math.min(ease((t - card.start) / 0.12), ease((card.end - t) / 0.12));
+        }
+      }
+    }
+  }
+
+  window.DURATION = TL.duration;
+  window.render = render;
+
+  // Vista previa en el navegador: escala al tamaño de la ventana y reproduce en bucle.
+  if (!location.search.includes("captura")) {
+    const stage = $("stage");
+    const fit = () => {
+      const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+      stage.style.transform = `scale(${s})`;
+    };
+    addEventListener("resize", fit);
+    fit();
+    const t0 = performance.now();
+    const loop = () => {
+      render(((performance.now() - t0) / 1000) % TL.duration);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  } else {
+    render(0);
+  }
+})();
+</script>
+</body>
+</html>
