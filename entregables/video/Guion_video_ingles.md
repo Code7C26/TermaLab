@@ -161,12 +161,13 @@ Con esas tomas, las frases 2 y 8 muestran el prototipo real en lugar de dibujos.
 - `audios/`: las 11 grabaciones (`01 Oreste.m4a` … `11 Los dos.m4a`).
 - `tutorial/capturar_app.cjs`: saca las capturas de la app publicada en inglés. Las pantallas con módulo usan un módulo inventado cuyos datos se responden en la misma captura: no se usa ningún código real ni se toca el servidor.
 - `tutorial/tiempos.json`: dónde empieza y termina la voz en cada audio y en qué segundo se dice cada palabra (sacado con un reconocedor de voz en la compu). Con eso cambian los subtítulos y aparecen los resaltados.
-- `tutorial/armar_video.py`: arma la línea de tiempo, el `.srt` y la mezcla de audio (recorta silencios y empareja el volumen de las dos voces).
+- `tutorial/musica.py`: compone la música de fondo (`musica_fondo.m4a`). Es original, hecha por la computadora, así que no tiene derechos de nadie más: acordes suaves a 80 pulsos por minuto que terminan en el acorde del principio.
+- `tutorial/armar_video.py`: arma la línea de tiempo, el `.srt` y la mezcla de audio. Recorta silencios, empareja el volumen de las dos voces y pone la música unos 15 dB más baja que la voz, y todavía más baja mientras alguien habla. El volumen de la música se cambia en `MUSIC_DB`.
 - `tutorial/tutorial.html`: el diseño del video. Abrirlo en Chrome lo reproduce sin sonido.
 - `tutorial/grabar_video.cjs`: lo graba cuadro a cuadro y le pone el audio.
 - Resultado: `Video_tutorial_ingles.mp4` (1920 × 1080, 1:30), con los subtítulos en español en la imagen, más `Video_tutorial_ingles.srt` y una portada.
 
-Si cambian un audio, se vuelve a medir con el reconocedor, se corre `armar_video.py` y después `grabar_video.cjs`.
+Si cambian un audio, se vuelve a medir con el reconocedor, se corre `armar_video.py` y después `grabar_video.cjs`. Si solo cambia la música o su volumen, alcanza con `armar_video.py` y `grabar_video.cjs --solo-audio`, que le cambia el sonido al video sin volver a grabar la imagen.
 
 ## Ojo con lo que se afirma
 

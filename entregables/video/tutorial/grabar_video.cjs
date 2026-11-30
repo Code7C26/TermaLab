@@ -22,7 +22,23 @@ const OUT = path.join(__dirname, "..", "Video_tutorial_ingles.mp4");
 const COVER = path.join(__dirname, "..", "Video_tutorial_ingles_portada.png");
 const COVER_AT = 5.5;
 
+// --solo-audio: le cambia el audio al video ya grabado (por ejemplo, después de tocar la
+// música o el volumen en armar_video.py), sin volver a grabar la imagen.
+function replaceAudio() {
+  const tmp = OUT.replace(/\.mp4$/, ".tmp.mp4");
+  const r = require("child_process").spawnSync(
+    FFMPEG,
+    ["-y", "-v", "error", "-i", OUT, "-i", AUDIO, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp],
+    { stdio: "inherit" },
+  );
+  if (r.status !== 0) throw new Error("ffmpeg no pudo cambiar el audio");
+  fs.renameSync(tmp, OUT);
+  console.log(`Listo: audio nuevo en ${OUT}`);
+}
+
 (async () => {
+  if (process.argv.includes("--solo-audio")) return replaceAudio();
   const stills = process.argv.includes("--cuadros")
     ? process.argv[process.argv.indexOf("--cuadros") + 1].split(",").map(Number)
     : null;

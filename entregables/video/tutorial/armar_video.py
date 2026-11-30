@@ -18,6 +18,8 @@ HERE = Path(__file__).resolve().parent
 AUDIOS = HERE.parent / "audios"
 SRT = HERE.parent / "Video_tutorial_ingles.srt"
 MIX = Path(tempfile.gettempdir()) / "termalab_tutorial_audio.wav"
+MUSIC = HERE / "musica_fondo.m4a"
+MUSIC_DB = -15  # volumen de la música respecto de como la deja musica.py
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 
 INTRO = 1.2   # segundos de logo antes de la primera frase
@@ -143,10 +145,22 @@ def main():
             f"adelay={delay}[a{i}]"
         )
     mix = "".join(f"[a{i}]" for i in range(len(clips)))
-    chains.append(
-        f"{mix}amix=inputs={len(clips)}:normalize=0,"
-        f"alimiter=limit=0.89,apad=whole_dur={duration:.3f},pan=stereo|c0=c0|c1=c0[out]"
-    )
+    if MUSIC.exists():
+        # Música de fondo (musica.py): baja, y baja todavía más mientras alguien habla.
+        args += ["-i", str(MUSIC)]
+        # La voz se alarga con silencio hasta el final: si no, la música se cortaría con la última frase.
+        chains.append(
+            f"{mix}amix=inputs={len(clips)}:normalize=0,apad=whole_dur={duration:.3f},"
+            f"pan=stereo|c0=c0|c1=c0,asplit=2[voz][sc]"
+        )
+        chains.append(f"[{len(clips)}:a]aresample=48000,volume={MUSIC_DB}dB[mus]")
+        chains.append("[mus][sc]sidechaincompress=threshold=0.03:ratio=3:attack=40:release=500[fondo]")
+        chains.append(f"[voz][fondo]amix=inputs=2:normalize=0,alimiter=limit=0.89,apad=whole_dur={duration:.3f}[out]")
+    else:
+        chains.append(
+            f"{mix}amix=inputs={len(clips)}:normalize=0,"
+            f"alimiter=limit=0.89,apad=whole_dur={duration:.3f},pan=stereo|c0=c0|c1=c0[out]"
+        )
     args += ["-filter_complex", ";".join(chains), "-map", "[out]", "-t", f"{duration:.3f}",
              "-ar", "48000", "-c:a", "pcm_s16le", str(MIX)]
     subprocess.run(args, check=True)
