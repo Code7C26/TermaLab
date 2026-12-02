@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TermaLab · Imágenes para Instagram · 1080 × 1350</title>
+<!--
+  Todas las imágenes diseñadas de las publicaciones, una por <section>.
+  Se muestra una sola a la vez, la que indica el final de la dirección:
+    publicaciones.html#p1      publicaciones.html#p3-4
+  Para regenerar los PNG de ../publicaciones:  sh hacer_publicaciones.sh
+  Tamaño 1080 × 1350 (vertical 4:5). La grilla del perfil recorta los costados,
+  por eso el contenido deja 96 px de margen.
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  :root {
+    --navy: #0A2A52;
+    --navy-deep: #022147;
+    --cyan: #03B7CB;
+    --orange: #FD7121;
+    --soft: #B9CADF;
+    --line: rgba(185, 202, 223, .32);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--navy); }
+  body { font-family: "DM Sans", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+
+  .s { display: none; position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--navy); }
+  .s.on { display: block; }
+  .s > * { position: absolute; }
+  /* Franja celeste a naranja, la misma del spot. */
+  .s::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px;
+    background: linear-gradient(90deg, var(--cyan), var(--orange));
+  }
+
+  .logo { left: 96px; top: 92px; height: 78px; }
+  .tag {
+    right: 96px; top: 104px; padding: 11px 26px; border-radius: 999px;
+    border: 2px solid var(--line); color: var(--soft);
+    font-size: 28px; line-height: 1.1; font-weight: 600; white-space: nowrap;
+  }
+  .tag.cyan { background: var(--cyan); border-color: var(--cyan); color: var(--navy-deep); font-weight: 700; }
+  .tag.orange { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 700; }
+
+  .eyebrow {
+    left: 98px; font-size: 32px; line-height: 1; font-weight: 700;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); white-space: nowrap;
+  }
+  .hero {
+    left: 90px; font-weight: 700; line-height: .97; letter-spacing: -.024em; white-space: nowrap;
+  }
+  .hero em, h2 em { font-style: normal; color: var(--cyan); }
+  .sub { left: 96px; font-size: 46px; line-height: 1.2; font-weight: 400; color: var(--soft); }
+
+  /* Bloque de texto de los pasos */
+  .txt { left: 96px; width: 888px; }
+  .num {
+    width: 92px; height: 92px; border-radius: 50%; background: var(--orange);
+    display: grid; place-items: center; font-size: 52px; line-height: 1; font-weight: 700;
+    margin-bottom: 32px;
+  }
+  h2 { font-size: 84px; line-height: 1.02; font-weight: 700; letter-spacing: -.022em; margin-bottom: 28px; }
+  .txt p { font-size: 40px; line-height: 1.28; color: var(--soft); }
+
+  .art { left: 96px; top: 226px; width: 888px; height: 520px; }
+  .art text { font-family: "DM Sans", sans-serif; }
+
+  /* ---------- 1 · Presentación ---------- */
+  #p1 .logo { height: 96px; top: 96px; }
+  #p1 .hero { top: 262px; font-size: 158px; }
+  #p1 .sub { top: 762px; }
+  #p1 .thermo { left: 90px; top: 922px; width: 900px; height: 250px; }
+  #p1 .thermo text { font-family: "DM Sans", sans-serif; }
+  #p1 .foot { left: 96px; top: 1218px; font-size: 34px; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+
+  /* ---------- 2 · Carcasa (render y concepto) ---------- */
+  .card { left: 60px; top: 236px; width: 960px; background: #fff; border-radius: 36px; overflow: hidden; }
+  .card img { display: block; width: 100%; }
+  .p2 .txt { top: 952px; }
+  .p2 h2 { font-size: 72px; margin-bottom: 22px; }
+  .p2 .txt p { font-size: 38px; }
+
+  /* ---------- 3 · Cómo funciona ---------- */
+  #p3-1 .eyebrow { top: 330px; }
+  #p3-1 .hero { top: 388px; font-size: 164px; }
+  #p3-1 .pasos { left: 96px; top: 800px; width: 888px; height: 210px; }
+  #p3-1 .pasos text { font-family: "DM Sans", sans-serif; }
+  .desliza {
+    right: 96px; top: 1150px; display: flex; align-items: center; gap: 18px;
+    padding: 20px 38px; border: 3px solid #fff; border-radius: 999px;
+    font-size: 38px; line-height: 1; font-weight: 600;
+  }
+  .desliza svg { width: 44px; height: 28px; }
+
+  .paso .txt { top: 790px; }
+
+  /* Paso 3: celular con la captura real */
+  /* La captura mide 500 × 900 px de pantalla y se muestra a tamaño real (500 px de ancho). */
+  #p3-4 .txt { top: 236px; width: 374px; }
+  #p3-4 .num { margin-bottom: 30px; }
+  #p3-4 h2 { font-size: 58px; line-height: 1.04; margin-bottom: 22px; }
+  #p3-4 .txt p { font-size: 30px; line-height: 1.32; }
+  .phone {
+    left: 492px; top: 236px; width: 532px; padding: 14px; border-radius: 64px;
+    background: #061A36; border: 2px solid rgba(255, 255, 255, .16);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .38);
+  }
+  .phone img { display: block; width: 500px; border-radius: 50px; }
+  .hl { left: 518px; top: 855px; width: 480px; height: 80px; border: 5px solid var(--orange); border-radius: 24px; }
+  .callout {
+    left: 96px; top: 867px; height: 56px; padding: 0 26px; border-radius: 999px;
+    background: var(--orange); display: flex; align-items: center;
+    font-size: 30px; line-height: 1; font-weight: 700; white-space: nowrap;
+  }
+  .callout-line { left: 96px; top: 892px; width: 424px; height: 5px; background: var(--orange); }
+  .nota { left: 96px; top: 968px; width: 360px; font-size: 27px; line-height: 1.3; color: var(--soft); }
+
+  /* Paso 4: los dos avisos, con el texto que usa la app */
+  .lbl { font-size: 27px; line-height: 1; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+  .noti {
+    width: 800px; padding: 30px 34px; border-radius: 40px; background: #fff;
+    display: flex; align-items: center; gap: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, .32);
+  }
+  .noti .ico { flex: none; width: 104px; height: 104px; border-radius: 26px; background: var(--navy); display: grid; place-items: center; }
+  .noti .ico img { height: 70px; }
+  .noti .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .noti b { font-size: 29px; line-height: 1.2; font-weight: 700; color: var(--navy-deep); }
+  .noti i { font-style: normal; font-size: 25px; color: #7B8799; }
+  .noti p { font-size: 35px; line-height: 1.2; font-weight: 500; color: #1B2A41; }
+  .noti > div:last-child { flex: 1; }
+
+  /* Cierre */
+  #p3-6 .eyebrow { top: 330px; }
+  #p3-6 .hero { top: 388px; font-size: 150px; }
+  #p3-6 .sub { top: 742px; }
+  .chips { left: 96px; top: 936px; display: flex; gap: 18px; }
+  .chips span {
+    padding: 16px 30px; border-radius: 999px; border: 2px solid var(--line);
+    font-size: 32px; line-height: 1; font-weight: 600; color: #fff; white-space: nowrap;
+  }
+  .marca { right: -70px; bottom: -190px; height: 520px; opacity: .07; }
+
+  /* ---------- 5 · ¿Mide bien? ---------- */
+  #p5 .eyebrow { top: 300px; }
+  #p5 .hero { top: 356px; font-size: 156px; }
+  .dato {
+    top: 590px; width: 432px; height: 404px; padding: 40px 40px 0; border-radius: 36px;
+    border: 3px solid var(--line); background: rgba(255, 255, 255, .04);
+  }
+  .dato.a { left: 96px; }
+  .dato.b { left: 552px; }
+  .dato small { display: block; font-size: 25px; line-height: 1; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+  .dato strong { display: block; margin-top: 34px; font-size: 118px; line-height: 1; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+  .dato strong u { text-decoration: none; font-size: 52px; letter-spacing: 0; margin-left: 8px; }
+  .dato.a strong { color: var(--cyan); }
+  .dato.b strong { color: var(--orange); }
+  .dato p { margin-top: 30px; font-size: 31px; line-height: 1.3; color: var(--soft); }
+  .dato p b { display: block; font-weight: 600; color: #fff; }
+  .ok {
+    left: 96px; top: 1034px; width: 888px; height: 108px; border-radius: 30px;
+    background: rgba(3, 183, 203, .16); border: 3px solid var(--cyan);
+    display: flex; align-items: center; justify-content: center; gap: 22px;
+    font-size: 46px; line-height: 1; font-weight: 700; white-space: nowrap;
+  }
+  .ok svg { width: 50px; height: 50px; }
+  #p5 .pie { left: 96px; top: 1186px; width: 888px; font-size: 30px; line-height: 1.3; color: var(--soft); }
+
+  /* ---------- 6 · Probalo ---------- */
+  #p6-2 .hero { top: 258px; font-size: 132px; }
+  #p6-2 .sub { top: 688px; }
+  .qr { right: 96px; top: 884px; width: 300px; padding: 22px 22px 20px; border-radius: 28px; background: #fff; color: var(--navy-deep); text-align: center; }
+  .qr img { display: block; width: 256px; height: 256px; }
+  .qr strong { display: block; margin-top: 14px; font-size: 24px; line-height: 1.1; font-weight: 700; white-space: nowrap; }
+  .donde { left: 96px; top: 1010px; width: 560px; }
+  .donde small { display: block; font-size: 25px; line-height: 1; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--soft); }
+  .donde b { display: block; margin-top: 16px; font-size: 28px; line-height: 1.2; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+  .donde span { display: block; margin-top: 54px; font-size: 32px; line-height: 1.2; font-weight: 500; white-space: nowrap; }
+  .donde span i { font-style: normal; color: var(--soft); padding: 0 8px; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1 · Presentación ============ -->
+<section class="s" id="p1">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <h1 class="hero">Tu comida,<br>en el<br><em>punto justo</em></h1>
+  <p class="sub">La temperatura de tu cocina,<br>en tu celular.</p>
+  <!-- Termómetro: 0 °C en x=170, 100 °C en x=840 (6,7 px por grado). Objetivo: 63 °C. -->
+  <svg class="thermo" viewBox="0 0 900 250" aria-hidden="true">
+    <text x="592" y="54" fill="#FD7121" font-size="52" font-weight="700" text-anchor="middle">63 °C</text>
+    <path d="M592 90l-12-16h24z" fill="#FD7121"/>
+    <path d="M110.4 101H862A24 24 0 0 1 862 149H110.4A54 54 0 1 1 110.4 101Z" fill="none" stroke="#fff" stroke-width="9"/>
+    <path d="M62 116.5H583.5A8.5 8.5 0 0 1 583.5 133.5H62Z" fill="#03B7CB"/>
+    <circle cx="62" cy="125" r="31" fill="#FD7121"/>
+    <path d="M170 166v12M237 166v12M304 166v12M371 166v12M438 166v12M505 166v12M639 166v12M706 166v12M773 166v12M840 166v12" stroke="#B9CADF" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <path d="M592 164v16" stroke="#FD7121" stroke-width="4.5" stroke-linecap="round"/>
+    <g fill="#B9CADF" font-size="26" font-weight="500" text-anchor="middle">
+      <text x="170" y="216">0</text><text x="304" y="216">20</text><text x="438" y="216">40</text>
+      <text x="706" y="216">80</text><text x="836" y="216">100 °C</text>
+    </g>
+    <text x="592" y="216" fill="#FD7121" font-size="26" font-weight="700" text-anchor="middle">tu objetivo</text>
+  </svg>
+  <p class="foot">Sonda + módulo Wi-Fi + web instalable</p>
+</section>
+
+<!-- ============ 2 · La carcasa: imagen 2 (render) ============ -->
+<section class="s p2" id="p2-2">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <span class="tag cyan">Render 3D</span>
+  <div class="card"><img src="../../../design/modelos%203d/termalab-carcasa-v0.5-vistas.png" alt="Vistas del modelo 3D de la carcasa v0.5"></div>
+  <div class="txt">
+    <h2>El modelo 3D</h2>
+    <p>Así se ve la versión 0.5 antes de imprimirla: la tapa con el logo grabado y el lugar del pulsador.</p>
+  </div>
+</section>
+
+<!-- ============ 2 · La carcasa: imagen 3 (concepto) ============ -->
+<section class="s p2" id="p2-3">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <span class="tag orange">Imagen de concepto</span>
+  <div class="card"><img src="../../../design/prototipos/carcasa/termalab-carcasa-concepto-v0.2.png" alt="Imagen de concepto de la carcasa v0.2"></div>
+  <div class="txt">
+    <h2>El concepto</h2>
+    <p>Una imagen de la versión 0.2, hecha para imaginar la forma. No es el producto final.</p>
+  </div>
+</section>
+
+<!-- ============ 3 · Cómo funciona: portada ============ -->
+<section class="s" id="p3-1">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <p class="eyebrow">Cómo funciona</p>
+  <h1 class="hero">TermaLab<br>en <em>4 pasos</em></h1>
+  <svg class="pasos" viewBox="0 0 888 210" aria-hidden="true">
+    <path d="M60 62H828" stroke="#03B7CB" stroke-width="9"/>
+    <g fill="#0A2A52" stroke="#fff" stroke-width="8">
+      <circle cx="60" cy="62" r="44"/><circle cx="316" cy="62" r="44"/><circle cx="572" cy="62" r="44"/>
+    </g>
+    <circle cx="828" cy="62" r="48" fill="#FD7121"/>
+    <g fill="#fff" font-size="42" font-weight="700" text-anchor="middle">
+      <text x="60" y="77">1</text><text x="316" y="77">2</text><text x="572" y="77">3</text><text x="828" y="77">4</text>
+    </g>
+    <g fill="#fff" font-size="34" font-weight="600" text-anchor="middle">
+      <text x="60" y="172">Sonda</text><text x="316" y="172">Módulo</text><text x="572" y="172">Celular</text><text x="828" y="172">Aviso</text>
+    </g>
+  </svg>
+  <div class="desliza">Deslizá
+    <svg viewBox="0 0 44 28" aria-hidden="true"><path d="M2 14h38M28 3l12 11-12 11" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+
+<!-- ============ 3 · Paso 1 ============ -->
+<section class="s paso" id="p3-2">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <span class="tag">Paso 1 de 4</span>
+  <svg class="art" viewBox="0 0 888 520" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- horno -->
+    <rect x="164" y="14" width="560" height="492" rx="38" stroke="#fff" stroke-width="9"/>
+    <path d="M164 108H724" stroke="#fff" stroke-width="9"/>
+    <g stroke="#B9CADF" stroke-width="7"><circle cx="232" cy="62" r="15"/><circle cx="290" cy="62" r="15"/><circle cx="348" cy="62" r="15"/></g>
+    <rect x="560" y="46" width="112" height="32" rx="10" stroke="#B9CADF" stroke-width="7"/>
+    <rect x="216" y="160" width="456" height="296" rx="26" stroke="#B9CADF" stroke-width="7" opacity=".7"/>
+    <!-- comida sobre la bandeja -->
+    <path d="M300 396A144 126 0 0 1 588 396Z" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="9"/>
+    <path d="M262 400H626" stroke="#fff" stroke-width="9"/>
+    <!-- cable que sale del horno -->
+    <path d="M532 214C590 150 690 190 724 262S820 330 888 322" stroke="#B9CADF" stroke-width="7"/>
+    <!-- sonda: tubo celeste y punta naranja, como en el logo -->
+    <path d="M532 214L454 338" stroke="#03B7CB" stroke-width="14"/>
+    <circle cx="454" cy="338" r="20" fill="#FD7121"/>
+  </svg>
+  <div class="txt">
+    <div class="num">1</div>
+    <h2>La sonda queda<br>en la comida</h2>
+    <p>Una punta de acero inoxidable que se deja pinchada durante toda la cocción.</p>
+  </div>
+</section>
+
+<!-- ============ 3 · Paso 2 ============ -->
+<section class="s paso" id="p3-3">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <span class="tag">Paso 2 de 4</span>
+  <svg class="art" viewBox="0 0 888 520" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- horno, chico -->
+    <rect x="14" y="84" width="390" height="352" rx="32" stroke="#fff" stroke-width="9"/>
+    <path d="M14 156H404" stroke="#fff" stroke-width="9"/>
+    <g stroke="#B9CADF" stroke-width="6"><circle cx="66" cy="120" r="12"/><circle cx="110" cy="120" r="12"/><circle cx="154" cy="120" r="12"/></g>
+    <rect x="54" y="194" width="310" height="204" rx="20" stroke="#B9CADF" stroke-width="6" opacity=".7"/>
+    <path d="M128 360A82 70 0 0 1 292 360Z" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="8"/>
+    <path d="M100 364H320" stroke="#fff" stroke-width="8"/>
+    <!-- cable hasta el módulo -->
+    <path d="M262 248C310 196 372 216 404 262S520 344 606 330" stroke="#B9CADF" stroke-width="7"/>
+    <path d="M262 248L222 312" stroke="#03B7CB" stroke-width="11"/>
+    <circle cx="222" cy="312" r="14" fill="#FD7121"/>
+    <!-- módulo -->
+    <rect x="606" y="262" width="262" height="140" rx="28" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="9"/>
+    <circle cx="676" cy="332" r="22" stroke="#fff" stroke-width="7"/>
+    <circle cx="810" cy="304" r="12" fill="#FD7121"/>
+    <!-- Wi-Fi -->
+    <circle cx="737" cy="214" r="10" fill="#03B7CB"/>
+    <g stroke="#03B7CB" stroke-width="10">
+      <path d="M711.5 188.500A36 36 0 0 1 762.5 188.500"/>
+      <path d="M687.500 164.500A70 70 0 0 1 786.500 164.500"/>
+      <path d="M663.500 140.500A104 104 0 0 1 810.500 140.500"/>
+    </g>
+    <g fill="#B9CADF" font-size="29" font-weight="600" text-anchor="middle" stroke="none">
+      <text x="209" y="488">Adentro: solo la sonda</text>
+      <text x="737" y="456">Afuera: el módulo</text>
+    </g>
+  </svg>
+  <div class="txt">
+    <div class="num">2</div>
+    <h2>El módulo queda<br>afuera del horno</h2>
+    <p>Lee la sonda y manda la temperatura por Wi-Fi cada 2 segundos.</p>
+  </div>
+</section>
+
+<!-- ============ 3 · Paso 3 ============ -->
+<section class="s paso" id="p3-4">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <span class="tag">Paso 3 de 4</span>
+  <div class="txt">
+    <div class="num">3</div>
+    <h2>Elegís la temperatura en el celular</h2>
+    <p>Es una web instalable: no hay que bajarla de ninguna tienda.</p>
+  </div>
+  <div class="callout-line"></div>
+  <div class="callout">Tu objetivo</div>
+  <p class="nota">Captura real de la app, en modo demostración.</p>
+  <div class="phone"><img src="captura-app-demo.png" alt="Captura de la app de TermaLab en modo demostración"></div>
+  <div class="hl"></div>
+</section>
+
+<!-- ============ 3 · Paso 4 ============ -->
+<section class="s paso" id="p3-5">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <span class="tag">Paso 4 de 4</span>
+  <p class="lbl" style="left:100px; top:244px; color:var(--cyan)">Primer aviso</p>
+  <div class="noti" style="left:96px; top:284px">
+    <div class="ico"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""></div>
+    <div><div class="top"><b>TermaLab</b><i>ahora</i></div><p>Falta poco: faltan 5 °C para llegar a 63 °C.</p></div>
+  </div>
+  <p class="lbl" style="left:188px; top:516px; color:var(--orange)">Segundo aviso</p>
+  <div class="noti" style="left:184px; top:556px">
+    <div class="ico"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""></div>
+    <div><div class="top"><b>TermaLab</b><i>ahora</i></div><p>Llegó a 63 °C.</p></div>
+  </div>
+  <div class="txt">
+    <div class="num">4</div>
+    <h2>Te avisa<br>dos veces</h2>
+    <p>Cuando faltan 5 °C y cuando llega. Al llegar también suena el módulo.</p>
+  </div>
+</section>
+
+<!-- ============ 3 · Cierre ============ -->
+<section class="s" id="p3-6">
+  <img class="marca" src="../../banners/fuente/termalab-isotipo-claro.svg" alt="">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <p class="eyebrow">Probalo</p>
+  <h1 class="hero">El link está<br>en la <em>bio</em></h1>
+  <p class="sub">Sin módulo, la app abre<br>en modo demostración.</p>
+  <div class="chips"><span>Sin tiendas de apps</span><span>Español e inglés</span></div>
+</section>
+
+<!-- ============ 5 · ¿Mide bien? ============ -->
+<section class="s" id="p5">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <p class="eyebrow">Prueba de precisión</p>
+  <h1 class="hero">¿Mide <em>bien</em>?</h1>
+  <div class="dato a">
+    <small>Agua con hielo</small>
+    <strong>1,2<u>°C</u></strong>
+    <p>Tendría que dar 0 °C<b>Diferencia: +1,2 °C</b></p>
+  </div>
+  <div class="dato b">
+    <small>Agua hirviendo</small>
+    <strong>98,5<u>°C</u></strong>
+    <p>Tendría que dar 100 °C<b>Diferencia: −1,5 °C</b></p>
+  </div>
+  <div class="ok">
+    <svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="25" fill="#03B7CB"/><path d="M14 26l8 8 15-17" fill="none" stroke="#022147" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Las dos, dentro de ±2 °C
+  </div>
+  <p class="pie">Medido en noviembre de 2026.</p>
+</section>
+
+<!-- ============ 6 · Probalo vos: imagen 2 ============ -->
+<section class="s" id="p6-2">
+  <img class="logo" src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab">
+  <h1 class="hero">Probalo<br>desde el<br><em>link de la bio</em></h1>
+  <p class="sub">Sin módulo, la app abre<br>en modo demostración.</p>
+  <div class="donde">
+    <small>También en</small>
+    <b>termalab.termalab-cocina.workers.dev</b>
+    <span>Oreste Berta<i>·</i>Julián Ledesma</span>
+  </div>
+  <div class="qr">
+    <img src="../../banners/fuente/qr-app.svg" alt="QR de la web de TermaLab">
+    <strong>Desde otra pantalla</strong>
+  </div>
+</section>
+
+<script>
+  // Muestra solo la imagen pedida en la dirección (#p1 por defecto).
+  const pedida = document.getElementById(location.hash.slice(1)) || document.getElementById("p1");
+  pedida.classList.add("on");
+</script>
+</body>
+</html>
