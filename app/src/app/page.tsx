@@ -44,6 +44,14 @@ import {
   useStoredLang,
   useT,
 } from "@/lib/client/i18n";
+import {
+  THEMES,
+  type Theme,
+  applyTheme,
+  readTheme,
+  storeTheme,
+  subscribeTheme,
+} from "@/lib/client/theme";
 
 type Screen = "measurement" | "account";
 
@@ -81,6 +89,10 @@ function storePairing(pairing: Pairing | null) {
   window.dispatchEvent(new Event(PAIRING_EVENT));
 }
 
+function useStoredTheme(): Theme {
+  return useSyncExternalStore(subscribeTheme, readTheme, () => "auto");
+}
+
 function alertLocally(title: string, body: string) {
   if ("vibrate" in navigator) navigator.vibrate([180, 80, 180]);
   if ("Notification" in window && Notification.permission === "granted") {
@@ -95,6 +107,7 @@ function alertLocally(title: string, body: string) {
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("measurement");
   const lang = useStoredLang();
+  const theme = useStoredTheme();
   const pairingRaw = useSyncExternalStore(subscribePairing, readPairing, () => null);
   const pairing = useMemo<Pairing | null>(() => {
     try {
@@ -111,6 +124,10 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   return (
     <LangContext.Provider value={lang}>
@@ -348,6 +365,33 @@ function LanguageRow() {
             lang={option}
           >
             {option.toUpperCase()}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ThemeRow() {
+  const { t } = useT();
+  const theme = useStoredTheme();
+  return (
+    <div className="setting-row">
+      <span className="setting-icon" aria-hidden="true">◐</span>
+      <div>
+        <strong>{t.theme}</strong>
+        <small>{t.themeNames[theme]}</small>
+      </div>
+      <div className="lang-switch" role="group" aria-label={t.theme}>
+        {THEMES.map((option) => (
+          <button
+            key={option}
+            className={theme === option ? "active" : ""}
+            type="button"
+            onClick={() => storeTheme(option)}
+            aria-pressed={theme === option}
+          >
+            {t.themeOptions[option]}
           </button>
         ))}
       </div>
@@ -647,6 +691,7 @@ function DeviceApp({
                 </button>
               </div>
               <LanguageRow />
+              <ThemeRow />
               <UnitRow />
             </div>
             <InstallHint />
@@ -849,6 +894,7 @@ function DemoApp({ screen, setScreen }: { screen: Screen; setScreen: (s: Screen)
                 </button>
               </div>
               <LanguageRow />
+              <ThemeRow />
               <UnitRow />
             </div>
             <InstallHint />
