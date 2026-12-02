@@ -21,6 +21,8 @@ El spot animado de 25 segundos ya está hecho (`video/Spot_TermaLab.mp4`): no ti
 
 ## Texto para el perfil
 
+Para Instagram, usar el plan de [`instagram/Plan_Instagram.md`](instagram/Plan_Instagram.md): tiene la foto de perfil, una biografía más nueva y 6 publicaciones que incluyen las tres de abajo.
+
 TermaLab Cocina | Termómetro conectado
 Elegí un objetivo y seguí la temperatura desde el celular.
 Proyecto educativo. Probá la web en el enlace.

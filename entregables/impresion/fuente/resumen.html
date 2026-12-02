@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TermaLab Cocina · Resumen del producto</title>
+<!--
+  Resumen del producto en una hoja A4, para entregar.
+  Para regenerar el PDF: ./hacer_impresion.sh
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  @page { size: 210mm 297mm; margin: 0; }
+  :root { --navy: #0A2A52; --navy-deep: #022147; --cyan: #03B7CB; --teal: #0891A1; --orange: #FD7121; --gris: #4F5F74; --linea: #D9E0E8; --fondo: #F2F6FA; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body { font-family: "DM Sans", sans-serif; color: var(--navy-deep); font-size: 3.35mm; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .hoja { position: relative; width: 210mm; height: 297mm; padding: 11mm 15mm 0; overflow: hidden; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 4mm; border-bottom: 0.6mm solid var(--orange); }
+  header img { height: 16mm; }
+  header div { text-align: right; }
+  header small { display: block; font-size: 3mm; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+  header strong { display: block; font-size: 6.4mm; line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; }
+
+  h1 { margin-top: 5mm; font-size: 9.6mm; line-height: 1.03; font-weight: 700; letter-spacing: -0.025em; }
+  h1 em { font-style: normal; color: var(--teal); }
+  .bajada { margin-top: 2.5mm; font-size: 3.9mm; line-height: 1.35; color: var(--gris); max-width: 172mm; }
+
+  .cuerpo { display: grid; grid-template-columns: 1fr 52mm; gap: 8mm; margin-top: 5mm; }
+  h2 { font-size: 4.1mm; line-height: 1.2; font-weight: 700; color: var(--navy); margin: 4.4mm 0 1.4mm; }
+  h2:first-child { margin-top: 0; }
+  p { color: #1D2F49; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 4.2mm; margin-top: 0.9mm; color: #1D2F49; }
+  li::before { content: ""; position: absolute; left: 0.4mm; top: 1.55mm; width: 1.7mm; height: 1.7mm; border-radius: 50%; background: var(--orange); }
+  li b, p b { font-weight: 700; color: var(--navy-deep); }
+
+  .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4mm; }
+  .paso { background: var(--fondo); border-radius: 2.4mm; padding: 2.6mm 2.6mm 2.8mm; }
+  .paso i { display: block; font-style: normal; font-size: 2.8mm; font-weight: 700; color: var(--teal); letter-spacing: 0.06em; }
+  .paso b { display: block; font-size: 3.4mm; line-height: 1.15; font-weight: 700; margin: 0.5mm 0 0.9mm; }
+  .paso span { display: block; font-size: 2.85mm; line-height: 1.28; color: var(--gris); }
+
+  .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; }
+  .dato { border: 0.3mm solid var(--linea); border-radius: 2.4mm; padding: 2mm 2.2mm 2.2mm; }
+  .dato b { display: block; white-space: nowrap; font-size: 5mm; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; color: var(--navy); }
+  .dato span { display: block; margin-top: 0.6mm; font-size: 2.55mm; line-height: 1.22; color: var(--gris); }
+
+  aside figure { margin: 0 0 3.5mm; }
+  aside .cel { border: 0.5mm solid var(--navy); border-radius: 5mm; overflow: hidden; height: 71mm; padding: 0 5mm; background: #fff; }
+  aside .cel img { display: block; width: 100%; }
+  aside .mod { background: var(--fondo); border-radius: 3mm; padding: 1.5mm; }
+  aside .mod img { display: block; width: 100%; mix-blend-mode: multiply; }
+  aside figcaption { margin-top: 1.3mm; font-size: 2.75mm; line-height: 1.25; color: var(--gris); text-align: center; }
+
+  footer {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 36mm; background: var(--navy); color: #fff;
+    padding: 0 15mm; display: flex; align-items: center; gap: 3.5mm;
+  }
+  footer .qr { display: flex; align-items: center; gap: 2.8mm; }
+  footer .qr img { width: 24mm; height: 24mm; background: #fff; border-radius: 2mm; padding: 1.5mm; }
+  footer .qr b { display: block; white-space: nowrap; font-size: 3.8mm; font-weight: 700; line-height: 1.15; }
+  footer .qr span { display: block; white-space: nowrap; font-size: 2.75mm; line-height: 1.3; color: #B9CADF; margin-top: 0.8mm; }
+  footer .equipo { margin-left: auto; text-align: right; white-space: nowrap; font-size: 2.9mm; line-height: 1.4; color: #B9CADF; }
+  footer .equipo b { display: block; color: #fff; font-size: 3.4mm; font-weight: 700; }
+  footer .equipo b + span { display: block; margin-bottom: 1.6mm; }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <header>
+    <img src="../../banners/fuente/termalab-logo.svg" alt="TermaLab">
+    <div><small>Resumen del producto</small><strong>TermaLab Cocina</strong></div>
+  </header>
+
+  <h1>Tu comida, en el <em>punto justo</em>.</h1>
+  <p class="bajada">TermaLab Cocina es un termómetro conectado para horno. Una sonda queda en el alimento durante toda la cocción y el celular avisa cuando la comida llega a la temperatura elegida, sin abrir el horno y desde cualquier lugar.</p>
+
+  <div class="cuerpo">
+    <main>
+      <h2>Cómo funciona</h2>
+      <div class="pasos">
+        <div class="paso"><i>1</i><b>Sonda</b><span>Termocupla tipo K de acero inoxidable, pinchada en el alimento.</span></div>
+        <div class="paso"><i>2</i><b>Módulo</b><span>ESP32 con Wi-Fi, fuera del horno. Envía la lectura cada 2 segundos.</span></div>
+        <div class="paso"><i>3</i><b>Servidor</b><span>Recibe las lecturas, guarda el historial y manda los avisos.</span></div>
+        <div class="paso"><i>4</i><b>App</b><span>Web instalable en iPhone, Android y computadora.</span></div>
+      </div>
+
+      <h2>Qué hace</h2>
+      <ul>
+        <li><b>Temperatura en vivo</b> en el celular, con objetivos sugeridos para carne, pollo y pan, o el que elija el usuario.</li>
+        <li><b>Aviso anticipado:</b> cuando faltan 5 °C llega un primer aviso con los minutos estimados, calculados según el ritmo al que sube la temperatura.</li>
+        <li><b>Aviso de comida lista</b> con notificación en el celular, también con la app cerrada, y alarma sonora y luz en el propio módulo.</li>
+        <li><b>Desde cualquier lugar:</b> la app se conecta por internet, no hace falta estar en la cocina ni en la misma red Wi-Fi.</li>
+        <li><b>Sin tiendas de aplicaciones:</b> se abre con un enlace o un QR y se instala como una app. Está en español y en inglés.</li>
+        <li><b>Configuración simple:</b> el módulo se conecta al Wi-Fi de la casa desde el celular y se vincula a la app con un código propio.</li>
+        <li><b>Historial</b> de los últimos 3 días y <b>modo demostración</b> para probar la app sin tener el módulo.</li>
+      </ul>
+
+      <h2>Cómo está hecho</h2>
+      <p>Firmware en C++ para el ESP32 con lector MAX6675, buzzer, LED y pulsador. App web en React y TypeScript, publicada en Cloudflare Workers con base de datos D1 y conexión cifrada (HTTPS). La carcasa es un diseño propio impreso en 3D, con el logo grabado en la tapa. El módulo real envía lecturas al servidor y la app está publicada y funcionando.</p>
+
+      <h2>Propuesta comercial</h2>
+      <p>Se vende como un kit con la sonda, el módulo y el acceso a la app. Los materiales cuestan <b>$33.000</b> y el precio propuesto es <b>$44.990</b> (27 % de margen), por debajo de los termómetros importados de prestaciones similares.</p>
+    </main>
+
+    <aside>
+      <figure>
+        <div class="cel"><img src="../../instagram/fuente/captura-app-demo.png" alt="Pantalla de la app"></div>
+        <figcaption>La app en el celular</figcaption>
+      </figure>
+      <figure>
+        <div class="mod"><img src="../../video/tutorial/modulo_carcasa.png" alt="Carcasa del módulo"></div>
+        <figcaption>Carcasa del módulo, impresa en 3D</figcaption>
+      </figure>
+
+      <h2>Resultados medidos</h2>
+      <div class="datos">
+        <div class="dato"><b>1,2 °C</b><span>en agua con hielo<br>(esperado: 0 °C)</span></div>
+        <div class="dato"><b>98,5 °C</b><span>en agua hirviendo<br>(esperado: 100 °C)</span></div>
+        <div class="dato"><b>±2 °C</b><span>de margen: las dos mediciones lo cumplen</span></div>
+        <div class="dato"><b>18 de 18</b><span>pruebas automáticas de software aprobadas</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="qr">
+      <img src="../../banners/fuente/qr-app.svg" alt="QR de la app">
+      <div><b>Probá la app</b><span>termalab.termalab-cocina<br>.workers.dev</span></div>
+    </div>
+    <div class="qr">
+      <img src="../../../assets/images/branding/qr-repositorio-termalab.svg" alt="QR del repositorio">
+      <div><b>Código y documentación</b><span>github.com/Code7C26/TermaLab<br>Instagram: @terma_lab</span></div>
+    </div>
+    <div class="equipo">
+      <b>Oreste Berta</b><span>Scrum Master y desarrollo</span>
+      <b>Julián Ledesma</b><span>Investigación y diseño</span>
+      Diciembre de 2026
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

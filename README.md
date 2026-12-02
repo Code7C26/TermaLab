@@ -76,7 +76,7 @@ Todo el material del pitch está en [`entregables/`](entregables/). Conviene emp
 
 | Archivo | Para qué |
 |---|---|
-| [`Pitch_Final_TermaLab.pptx`](entregables/Pitch_Final_TermaLab.pptx) | Presentación de 17 diapositivas con notas del orador: tiempo, quién habla y qué decir (24 min + 5 de preguntas) |
+| [`Pitch_Final_TermaLab.pptx`](entregables/Pitch_Final_TermaLab.pptx) | Presentación de 18 diapositivas con notas del orador: tiempo, quién habla y qué decir (24 min + 5 de preguntas) |
 | [`Pitch_Final_TermaLab.pdf`](entregables/Pitch_Final_TermaLab.pdf) | La misma presentación, para proyectar desde cualquier computadora |
 | [`fuentes/`](entregables/fuentes/) | Tipografía DM Sans (licencia OFL): instalarla en la compu donde se abra el pptx |
 | [`Guion_y_plan_TermaLab.docx`](entregables/Guion_y_plan_TermaLab.docx) | Guion, reparto, demo, preguntas del jurado y plan de validación |
@@ -85,6 +85,7 @@ Todo el material del pitch está en [`entregables/`](entregables/). Conviene emp
 | [`banners/`](entregables/banners/) | Banner de frente de mesa (120 × 60 cm) y banner parado (85 × 200 cm) |
 | [`video/Spot_TermaLab.mp4`](entregables/video/Spot_TermaLab.mp4) | Spot animado de 25 segundos, sin sonido |
 | [`Textos_y_guiones_difusion.md`](entregables/Textos_y_guiones_difusion.md) | Guiones de video y textos para redes |
+| [`instagram/`](entregables/instagram/) | Plan de Instagram: foto de perfil, biografía y 6 publicaciones con sus textos e imágenes |
 | [`evidencias/`](entregables/evidencias/) | Salida de las pruebas automáticas y respuesta de la demo pública |
 
 | Probar la app | Código y documentación |

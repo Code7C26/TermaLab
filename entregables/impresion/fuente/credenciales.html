@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TermaLab · Credenciales 10,4 × 7,7 cm</title>
+<!--
+  Credenciales de 104 × 77 mm (10,4 de ancho por 7,7 de alto), 4 por hoja A4 apaisada.
+  Imprimir al 100 % (sin "ajustar a la página") y recortar por la línea gris.
+  Para regenerar el PDF: ./hacer_impresion.sh
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  @page { size: 297mm 210mm; margin: 0; }
+  :root { --navy: #0A2A52; --navy-deep: #022147; --cyan: #03B7CB; --teal: #0891A1; --orange: #FD7121; --gris: #5B6B80; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 297mm; height: 210mm; }
+  body { font-family: "DM Sans", sans-serif; color: var(--navy-deep); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .hoja {
+    width: 297mm; height: 210mm;
+    display: grid; grid-template-columns: 104mm 104mm; grid-template-rows: 77mm 77mm;
+    gap: 8mm; justify-content: center; align-content: center;
+    position: relative;
+  }
+  .nota { position: absolute; left: 0; right: 0; bottom: 8mm; text-align: center; font-size: 2.9mm; color: var(--gris); }
+
+  .cred {
+    position: relative; width: 104mm; height: 77mm; overflow: hidden;
+    background: #fff; outline: 0.2mm solid #B7C0CC;
+  }
+  .cred > * { position: absolute; }
+  .logo { left: 7mm; top: 6.5mm; height: 15mm; }
+  .nombre { left: 7mm; top: 29.5mm; font-size: 8.8mm; line-height: 1; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .rol { left: 7mm; top: 41.5mm; font-size: 4.6mm; line-height: 1.1; font-weight: 700; color: var(--teal); white-space: nowrap; }
+  .detalle { left: 7mm; top: 48.5mm; font-size: 3.5mm; line-height: 1.25; font-weight: 500; color: var(--gris); width: 60mm; }
+
+  .qr { right: 6.5mm; top: 6mm; width: 21mm; }
+  .qr img { display: block; width: 21mm; height: 21mm; }
+
+  .pie {
+    left: 0; right: 0; bottom: 0; height: 14mm; background: var(--navy);
+    color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 7mm;
+  }
+  .pie strong { font-size: 4.4mm; font-weight: 700; letter-spacing: -0.005em; }
+  .pie span { font-size: 2.9mm; font-weight: 500; color: #B9CADF; }
+  .raya { left: 0; right: 0; bottom: 14mm; height: 1.2mm; background: var(--orange); }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <!-- Dos juegos: uno para usar y otro de repuesto. -->
+  <div class="cred">
+    <img class="logo" src="../../banners/fuente/termalab-logo.svg" alt="TermaLab">
+    <div class="qr"><img src="../../banners/fuente/qr-app.svg" alt="QR de la app"></div>
+    <div class="nombre">Oreste Berta</div>
+    <div class="rol">Scrum Master y desarrollo</div>
+    <div class="detalle">Software, firmware y carcasa 3D</div>
+    <div class="raya"></div>
+    <div class="pie"><strong>TermaLab Cocina</strong><span>Termómetro conectado para horno</span></div>
+  </div>
+  <div class="cred">
+    <img class="logo" src="../../banners/fuente/termalab-logo.svg" alt="TermaLab">
+    <div class="qr"><img src="../../banners/fuente/qr-app.svg" alt="QR de la app"></div>
+    <div class="nombre">Julián Ledesma</div>
+    <div class="rol">Investigación y diseño</div>
+    <div class="detalle">Sensores, Wi-Fi y logo</div>
+    <div class="raya"></div>
+    <div class="pie"><strong>TermaLab Cocina</strong><span>Termómetro conectado para horno</span></div>
+  </div>
+  <div class="cred">
+    <img class="logo" src="../../banners/fuente/termalab-logo.svg" alt="TermaLab">
+    <div class="qr"><img src="../../banners/fuente/qr-app.svg" alt="QR de la app"></div>
+    <div class="nombre">Oreste Berta</div>
+    <div class="rol">Scrum Master y desarrollo</div>
+    <div class="detalle">Software, firmware y carcasa 3D</div>
+    <div class="raya"></div>
+    <div class="pie"><strong>TermaLab Cocina</strong><span>Termómetro conectado para horno</span></div>
+  </div>
+  <div class="cred">
+    <img class="logo" src="../../banners/fuente/termalab-logo.svg" alt="TermaLab">
+    <div class="qr"><img src="../../banners/fuente/qr-app.svg" alt="QR de la app"></div>
+    <div class="nombre">Julián Ledesma</div>
+    <div class="rol">Investigación y diseño</div>
+    <div class="detalle">Sensores, Wi-Fi y logo</div>
+    <div class="raya"></div>
+    <div class="pie"><strong>TermaLab Cocina</strong><span>Termómetro conectado para horno</span></div>
+  </div>
+  <p class="nota">Credenciales de 10,4 × 7,7 cm · Imprimir al 100 %, sin ajustar a la página · Recortar por la línea gris</p>
+</div>
+</body>
+</html>

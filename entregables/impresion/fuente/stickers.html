@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TermaLab · Hoja de stickers A4</title>
+<!--
+  Hoja A4 completa de stickers (23 por hoja). Imprimir al 100 % en papel autoadhesivo
+  y recortar por el borde de cada uno (línea gris en los de fondo blanco).
+  Para regenerar el PDF: ./hacer_impresion.sh
+-->
+<style>
+  @font-face { font-family: "DM Sans"; font-weight: 400; src: url("../../fuentes/DMSans-Regular.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; src: url("../../fuentes/DMSans-Medium.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; src: url("../../fuentes/DMSans-SemiBold.ttf"); }
+  @font-face { font-family: "DM Sans"; font-weight: 700; src: url("../../fuentes/DMSans-Bold.ttf"); }
+
+  @page { size: 210mm 297mm; margin: 0; }
+  :root { --navy: #0A2A52; --navy-deep: #022147; --cyan: #03B7CB; --teal: #0891A1; --orange: #FD7121; --gris: #5B6B80; --corte: #B7C0CC; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body { font-family: "DM Sans", sans-serif; color: var(--navy-deep); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .hoja { width: 210mm; height: 297mm; padding: 8mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .fila { display: flex; justify-content: space-between; }
+
+  .st { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .blanco { background: #fff; outline: 0.25mm dashed var(--corte); outline-offset: -0.25mm; }
+  .azul { background: var(--navy); color: #fff; }
+  .naranja { background: var(--orange); color: #fff; }
+
+  /* Redondos, 45 mm */
+  .redondo { width: 45mm; height: 45mm; border-radius: 50%; }
+  .redondo.iso img { height: 29mm; }
+  .redondo.marca img { width: 35mm; }
+  .redondo.marca span { margin-top: 1.6mm; font-size: 3.1mm; font-weight: 600; color: var(--gris); letter-spacing: 0.08em; text-transform: uppercase; }
+  .redondo.listo b { font-size: 10.5mm; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+  .redondo.listo span { margin-top: 1.4mm; font-size: 3.4mm; font-weight: 600; }
+  .redondo.lema b { font-size: 4.5mm; line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; }
+  .redondo.lema em { font-style: normal; color: var(--cyan); }
+  .redondo.lema img { height: 9mm; margin-bottom: 2mm; }
+
+  /* Con QR, 62 × 62 mm */
+  .qr { width: 62mm; height: 62mm; border-radius: 5mm; }
+  .qr .logo { height: 10.5mm; }
+  .qr .cod { width: 32mm; height: 32mm; margin: 2.2mm 0 1.6mm; }
+  .qr b { font-size: 4.1mm; line-height: 1.1; font-weight: 700; }
+  .qr span { font-size: 2.9mm; font-weight: 500; color: var(--gris); margin-top: 0.6mm; }
+
+  /* Rectangulares con el logo, 95 × 28 mm */
+  .rect { width: 95mm; height: 28mm; border-radius: 4mm; }
+  .rect img { height: 17mm; }
+
+  /* Lema, 95 × 24 mm */
+  .tira { width: 95mm; height: 24mm; border-radius: 4mm; flex-direction: row; gap: 5mm; }
+  .tira img { height: 15mm; }
+  .tira b { font-size: 6.6mm; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; text-align: left; }
+  .tira em { font-style: normal; color: var(--cyan); }
+  .tira.naranja em { color: var(--navy-deep); }
+
+  /* Chicos, 46 × 25 mm */
+  .chico { width: 46mm; height: 25mm; border-radius: 4mm; flex-direction: row; gap: 3mm; }
+  .chico img { height: 15mm; }
+  .chico div { text-align: left; }
+  .chico b { display: block; font-size: 4.3mm; line-height: 1.1; font-weight: 700; }
+  .chico span { display: block; font-size: 2.8mm; font-weight: 500; opacity: 0.8; margin-top: 0.5mm; }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <div class="fila">
+    <div class="st redondo iso azul"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""></div>
+    <div class="st redondo iso blanco"><img src="../../banners/fuente/termalab-isotipo.svg" alt=""></div>
+    <div class="st redondo iso azul"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""></div>
+    <div class="st redondo iso blanco"><img src="../../banners/fuente/termalab-isotipo.svg" alt=""></div>
+  </div>
+
+  <div class="fila">
+    <div class="st redondo marca blanco"><img src="../../banners/fuente/termalab-logo.svg" alt="TermaLab"><span>Cocina</span></div>
+    <div class="st redondo listo naranja"><b>¡Listo!</b><span>En el punto justo</span></div>
+    <div class="st redondo lema azul"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""><b>Tu comida,<br>en el <em>punto justo</em></b></div>
+    <div class="st redondo marca blanco"><img src="../../banners/fuente/termalab-logo.svg" alt="TermaLab"><span>Cocina</span></div>
+  </div>
+
+  <div class="fila">
+    <div class="st qr blanco"><img class="logo" src="../../banners/fuente/termalab-logo.svg" alt="TermaLab"><img class="cod" src="../../banners/fuente/qr-app.svg" alt="QR"><b>Probá TermaLab Cocina</b><span>Escaneá y abrí la app</span></div>
+    <div class="st qr blanco"><img class="logo" src="../../banners/fuente/termalab-logo.svg" alt="TermaLab"><img class="cod" src="../../banners/fuente/qr-app.svg" alt="QR"><b>Probá TermaLab Cocina</b><span>Escaneá y abrí la app</span></div>
+    <div class="st qr blanco"><img class="logo" src="../../banners/fuente/termalab-logo.svg" alt="TermaLab"><img class="cod" src="../../banners/fuente/qr-app.svg" alt="QR"><b>Probá TermaLab Cocina</b><span>Escaneá y abrí la app</span></div>
+  </div>
+
+  <div class="fila">
+    <div class="st rect blanco"><img src="../../banners/fuente/termalab-logo.svg" alt="TermaLab"></div>
+    <div class="st rect azul"><img src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab"></div>
+  </div>
+
+  <div class="fila">
+    <div class="st rect azul"><img src="../../banners/fuente/termalab-logo-claro.svg" alt="TermaLab"></div>
+    <div class="st rect blanco"><img src="../../banners/fuente/termalab-logo.svg" alt="TermaLab"></div>
+  </div>
+
+  <div class="fila">
+    <div class="st tira azul"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""><b>Tu comida,<br>en el <em>punto justo</em></b></div>
+    <div class="st tira naranja"><b>Cociná tranquilo:<br><em>te avisa el celular</em></b></div>
+  </div>
+
+  <div class="fila">
+    <div class="st chico blanco"><img src="../../banners/fuente/termalab-isotipo.svg" alt=""><div><b>@terma_lab</b><span>en Instagram</span></div></div>
+    <div class="st chico azul"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""><div><b>TermaLab</b><span>Cocina</span></div></div>
+    <div class="st chico blanco"><img src="../../banners/fuente/termalab-isotipo.svg" alt=""><div><b>@terma_lab</b><span>en Instagram</span></div></div>
+    <div class="st chico azul"><img src="../../banners/fuente/termalab-isotipo-claro.svg" alt=""><div><b>TermaLab</b><span>Cocina</span></div></div>
+  </div>
+
+</div>
+</body>
+</html>
