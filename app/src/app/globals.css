@@ -11,6 +11,41 @@
   --soft: #f5f5f5;
   --background: #fafafa;
   --surface: #ffffff;
+  --nav-surface: rgba(255, 255, 255, 0.92);
+}
+
+/* Modo oscuro: elegido en Cuenta (data-theme) o, en automático, el del sistema.
+   Los dos bloques tienen que ser iguales. --surface coincide con THEME_COLORS. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #f2f2f2;
+  --navy-strong: #f2f2f2;
+  --cyan: #f2f2f2;
+  --red: #e8695a;
+  --ink: #f2f2f2;
+  --muted: #8f8f8f;
+  --line: #2b2b2b;
+  --soft: #232323;
+  --background: #0b0b0b;
+  --surface: #141414;
+  --nav-surface: rgba(20, 20, 20, 0.92);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --navy: #f2f2f2;
+    --navy-strong: #f2f2f2;
+    --cyan: #f2f2f2;
+    --red: #e8695a;
+    --ink: #f2f2f2;
+    --muted: #8f8f8f;
+    --line: #2b2b2b;
+    --soft: #232323;
+    --background: #0b0b0b;
+    --surface: #141414;
+    --nav-surface: rgba(20, 20, 20, 0.92);
+  }
 }
 
 * {
@@ -76,6 +111,20 @@ button:focus-visible {
 .brand-crop img {
   width: 154px;
   height: auto;
+}
+
+/* El logo es un PNG con fondo blanco: en oscuro se invierte la luz (los colores
+   se mantienen) y el fondo, ya negro, se funde con la superficie. */
+:root[data-theme="dark"] .brand-crop img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-crop img {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+  }
 }
 
 .cloud-badge {
@@ -344,7 +393,7 @@ button:focus-visible {
   background: var(--navy);
   border: 1px solid var(--navy);
   border-radius: 14px;
-  color: #ffffff;
+  color: var(--surface);
   cursor: pointer;
   font-size: 0.82rem;
   font-weight: 500;
@@ -510,7 +559,7 @@ button:focus-visible {
   grid-template-columns: 1fr 1fr;
   min-height: 66px;
   padding: 6px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--nav-surface);
   border: 1px solid var(--line);
   border-radius: 18px;
   backdrop-filter: blur(18px);
