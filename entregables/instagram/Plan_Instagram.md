@@ -194,7 +194,7 @@ sh fuente/hacer_publicaciones.sh
 
 - No mostrar la pestaña Cuenta, códigos ni claves de módulos.
 - No decir que el módulo guarda las lecturas cuando se corta el Wi-Fi: el firmware nuevo todavía no se probó en el módulo.
-- No publicar el precio como oferta. TermaLab no está a la venta y los $44.990 son un precio propuesto que falta validar.
+- No publicar el precio como oferta. TermaLab no está a la venta y los $109.990 son un precio propuesto que falta validar.
 - No prometer seguridad alimentaria: las temperaturas son una ayuda para cocinar.
 - En fotos y videos, el módulo siempre afuera del horno o de la air fryer.
 - Cargar el texto alternativo de cada publicación (Configuración avanzada → Accesibilidad).

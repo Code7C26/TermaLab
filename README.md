@@ -61,7 +61,7 @@ Pendiente:
 - Validar la sonda y el cable para uso continuo dentro del horno.
 - Validar el certificado del servidor en el firmware: hoy la conexión va cifrada, pero usa `setInsecure`.
 - Probar el producto con usuarios: la encuesta para horno está preparada ([`docs/ENCUESTA_HORNO.md`](docs/ENCUESTA_HORNO.md)) y falta juntar respuestas y hacer un piloto.
-- Validar con compradores el precio propuesto: $44.990 (materiales $33.000).
+- Validar con compradores el precio propuesto: $109.990 (costo de $79.000: materiales $33.000 y 4 horas de armado, $46.000).
 - Publicar una app nativa en las tiendas.
 
 Experimental, fuera del producto:
